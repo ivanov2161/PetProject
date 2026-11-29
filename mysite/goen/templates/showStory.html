@@ -30,7 +30,7 @@ $(document).ready(function () {
         {% for item in story %}
         <p class="show-story">
             {% for word in item.split %}
-            <button class="btn-text" name="add" value={{word}}>{{ word }}</button>
+            <button class="btn-text" name="add" value="{{ word }}">{{ word }}</button>
             {% endfor %}
         </p>
         {% endfor %}
@@ -39,17 +39,17 @@ $(document).ready(function () {
     <h1>Added words to learn</h1>
     <h3>Click on word to delete</h3>
 
-    <p class="show-story">
-    <form method="post">
-        {% csrf_token %}
-        {% for item in words %}
-        <button class="btn-text" name="delete" value={{item.pk}}>{{item.learn_word.word_original}} -
-            {{item.learn_word.word_translate}}
-        </button>
-        <br>
-        {% endfor %}
-    </form>
-    </p>
+    <div class="show-story">
+        <form method="post">
+            {% csrf_token %}
+            {% for item in words %}
+            <button class="btn-text" name="delete" value="{{ item.pk }}">{{item.learn_word.word_original}} -
+                {{item.learn_word.word_translate}}
+            </button>
+            <br>
+            {% endfor %}
+        </form>
+    </div>
 </div>
 
 {% endblock %}

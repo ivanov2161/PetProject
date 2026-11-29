@@ -47,22 +47,22 @@
                 Learned words
             </th>
         </tr>
-        {% for user in users%}
+        {% for ranked_user in users %}
         <tr>
             <td class="table-home-td">
-                {{user}}
+                {{ ranked_user }}
             </td>
             <td class="table-home-td">
-                {{ranking_list|get_points:user}}
+                {{ ranking_list|get_points:ranked_user }}
             </td>
             <td class="table-home-td">
-                {{ranking_list|get_amount_learning_words:user}}
+                {{ ranking_list|get_amount_learning_words:ranked_user }}
             </td>
             <td class="table-home-td">
-                {{ranking_list|get_amount_learned_words:user}}
+                {{ ranking_list|get_amount_learned_words:ranked_user }}
             </td>
-            {% endfor %}
         </tr>
+        {% endfor %}
 
     </table>
 </div>

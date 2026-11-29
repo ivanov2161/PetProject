@@ -8,7 +8,9 @@
         {% for item in stories %}
         <div class="grid-item-stories">
             <a class="link" href="/showStory/{{item.pk}}">
+                {% if item.cover %}
                 <img class="img-story" src="{{item.cover.url}}">
+                {% endif %}
                 <p class="storyname">{{ item.name }}</p></a>
         </div>
         {% endfor %}

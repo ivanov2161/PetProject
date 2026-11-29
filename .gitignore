@@ -1,1 +1,6 @@
 /garbage/
+.venv/
+__pycache__/
+*.py[cod]
+.server.pid
+.server*.log
