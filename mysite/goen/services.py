@@ -52,8 +52,12 @@ def add_word_to_learn(word: str, story: Story, user: User) -> None:
 
 def get_words_to_learn(user: User) -> QuerySet:
     """Get words for study by date and repeat count"""
-    return WordLearned.objects.filter(learn_person=user, next_day_learn__lte=datetime.now().date()).exclude(
-        is_learned=True)
+    return (
+        WordLearned.objects.filter(learn_person=user, next_day_learn__lte=datetime.now().date())
+        .exclude(is_learned=True)
+        .select_related('learn_word')
+        .order_by('pk')
+    )
 
 
 def check_exist_words_to_learn(user: User) -> bool:

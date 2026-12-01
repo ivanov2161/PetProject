@@ -3,53 +3,94 @@
 {% load custom_filters %}
 {% block content %}
 <div class="container">
-    <div class="grid-container-learning">
-        <div class="grid-item-learning">
-            <h3>{{ dict_vars.amount_words_today }} words left</h3>
+    <div class="learning-wrapper">
+        {% if last_result %}
+        <div class="learning-banner learning-banner--success" role="status">
+            <span class="learning-banner__badge">✓ {{ last_result.compliment }}</span>
+            <span class="learning-banner__detail">
+                <strong>{{ last_result.word_original }}</strong> — {{ last_result.word_translate }}
+                {% if last_result.is_learned %}
+                    <span class="learning-pill learning-pill--learned">Learned!</span>
+                {% else %}
+                    <span class="learning-pill">{{ last_result.progress }} / {{ dict_vars.max_progress }}</span>
+                {% endif %}
+            </span>
         </div>
-        <div class="grid-item-learning">
-            <h1>{{ word.word_translate }}</h1>
-        </div>
-        <div class="grid-item-learning">
-            <div class="progress-bar">
-                <div class="progress-value" style="width: {{dict_vars.progress|multiply:14.2857142}}%;"></div>
+        {% endif %}
+
+        {% if has_words %}
+        <div class="learning-card">
+            <div class="learning-header">
+                <span class="learning-counter">{{ dict_vars.amount_words_today }} words left</span>
+                <span class="learning-progress-label">{{ dict_vars.progress }} / {{ dict_vars.max_progress }}</span>
             </div>
-        </div>
 
-        <form class="form-login" method="post" autocomplete="off">
-            {% csrf_token %}
-            <div class="u-form-group u-form-name">
-                {{ answerForm.as_p }}
+            <div class="learning-progress-track">
+                <div class="learning-progress-fill" style="width: {{ dict_vars.progress|multiply:14.2857142 }}%;"></div>
             </div>
-            <input class="button-custom small"  type="submit" value="Check">
-        </form>
 
-        <div class="grid-item-learning">
-            <h2>{{ dict_vars.answer }}</h2>
-        </div>
-        <div class="grid-item-learning">
-            <h2 style="color:{{dict_vars.out_color}};">{{ dict_vars.out }}</h2>
-        </div>
-        <div class="grid-item-learning" style="display:{{dict_vars.display_btn_next}};">
-            <a href="/learningWords" accesskey="\" style="display:{{dict_vars.display_btn_next}};">
-                <button class="button-custom small">NEXT</button>
-            </a>
-        </div>
-        <div class="grid-item-learning">
+            <div class="learning-prompt">
+                <h1 class="learning-word">{{ word.word_translate }}</h1>
+                {% if word.word_description and word.word_description != 'No sentence' %}
+                <p class="learning-sentence">{{ word.word_description }}</p>
+                {% endif %}
+            </div>
 
-            <form class="button-custom see-translate" method="post">
+            <form class="learning-form" method="post" autocomplete="off">
                 {% csrf_token %}
-                <button class="button-custom see-translate"
-                        name="seeTranslate" value="seeTranslate">SEE
-                    TRANSLATE
-                </button>
-
+                <input type="hidden" name="word_learned_id" value="{{ word_learned.pk }}">
+                <div class="learning-input-row">
+                    {{ answerForm.answer }}
+                    <button class="learning-submit" type="submit">Check ↵</button>
+                </div>
             </form>
-        </div>
-        <div class="grid-item-learning">
-            <p class="sentence-text">{{ word.word_description }}</p>
-        </div>
-    </div>
 
+            {% if dict_vars.status == 'wrong' %}
+            <div class="learning-feedback learning-feedback--wrong" role="alert">
+                <strong>{{ dict_vars.out }}</strong>
+                {% if dict_vars.wrong_attempt %}
+                    — «{{ dict_vars.wrong_attempt }}» is not right. Try again!
+                {% else %}
+                    — Please type the word and press Enter.
+                {% endif %}
+            </div>
+            {% elif dict_vars.status == 'hint' %}
+            <div class="learning-feedback learning-feedback--hint" role="status">
+                Answer: <strong>{{ dict_vars.answer }}</strong> — type it above and press Enter.
+            </div>
+            {% endif %}
+
+            <div class="learning-actions">
+                <form class="learning-hint-form" method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="word_learned_id" value="{{ word_learned.pk }}">
+                    <button class="learning-hint-btn" type="submit" name="seeTranslate" value="seeTranslate">
+                        Show answer (-1 progress)
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% else %}
+        <div class="learning-card learning-done">
+            <div class="learning-done__icon">✓</div>
+            <h1 class="learning-word">The words are over</h1>
+            <p class="learning-done__subtitle">Great job! We are waiting for you tomorrow — or add new words from a story.</p>
+            <div class="learning-done__actions">
+                <a class="learning-done__link learning-done__link--primary" href="/listOfStories/">Browse stories</a>
+                <a class="learning-done__link" href="/">Back to Home</a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var input = document.getElementById('id_answer');
+    if (input) {
+        input.focus();
+        input.select();
+    }
+});
+</script>
 {% endblock %}

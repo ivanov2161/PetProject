@@ -273,6 +273,277 @@ nav a:hover {
     color: var(--first);
 }
 
+/* Learning words trainer */
+.learning-wrapper {
+    max-width: 640px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.learning-card {
+    background-color: var(--fourth);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    padding: 32px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.learning-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #a9aebc;
+}
+
+.learning-progress-track {
+    width: 100%;
+    height: 10px;
+    background-color: rgba(255, 255, 255, 0.1);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.learning-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #5d9b4a, #7bad45);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+}
+
+.learning-prompt {
+    text-align: center;
+    padding: 8px 0;
+}
+
+.learning-word {
+    margin: 0;
+    font-size: 38px;
+    font-weight: 700;
+    color: #eef0f4;
+    line-height: 1.2;
+    word-break: break-word;
+}
+
+.learning-sentence {
+    margin: 16px auto 0;
+    padding: 12px 16px;
+    background-color: rgba(255, 255, 255, 0.04);
+    border-radius: 8px;
+    color: #c2c6d1;
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.learning-form {
+    width: 100%;
+}
+
+.learning-input-row {
+    display: flex;
+    gap: 12px;
+    align-items: stretch;
+}
+
+.learning-input-row .input-answer {
+    flex: 1;
+    width: auto;
+    height: 52px;
+    padding: 0 16px;
+    background-color: var(--first);
+    border: 2px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    font-size: 20px;
+    color: #eef0f4;
+    text-align: left;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.learning-input-row .input-answer::placeholder {
+    color: #8c91a0;
+    font-size: 16px;
+}
+
+.learning-input-row .input-answer:focus {
+    outline: none;
+    border-color: #7bad45;
+    box-shadow: 0 0 0 3px rgba(123, 173, 69, 0.22);
+}
+
+.learning-submit {
+    background-color: #7bad45;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 0 24px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, transform 0.05s ease;
+}
+
+.learning-submit:hover {
+    background-color: #89be51;
+}
+
+.learning-submit:active {
+    transform: translateY(1px);
+}
+
+.learning-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px 18px;
+    border-radius: 10px;
+    font-size: 15px;
+}
+
+.learning-banner--success {
+    background-color: rgba(123, 173, 69, 0.16);
+    border: 1px solid rgba(123, 173, 69, 0.45);
+    color: #d9efc2;
+}
+
+.learning-banner__badge {
+    font-weight: 700;
+    color: #9be05a;
+}
+
+.learning-banner__detail {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.learning-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.1);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.learning-pill--learned {
+    background-color: #7bad45;
+    color: #ffffff;
+}
+
+.learning-feedback {
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 15px;
+    text-align: center;
+}
+
+.learning-feedback--wrong {
+    background-color: rgba(214, 164, 69, 0.16);
+    border: 1px solid rgba(214, 164, 69, 0.45);
+    color: #f4d392;
+}
+
+.learning-feedback--hint {
+    background-color: rgba(114, 160, 214, 0.16);
+    border: 1px solid rgba(114, 160, 214, 0.4);
+    color: #cde1fa;
+}
+
+.learning-actions {
+    display: flex;
+    justify-content: center;
+}
+
+.learning-hint-form {
+    margin: 0;
+}
+
+.learning-hint-btn {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #a9aebc;
+    border-radius: 6px;
+    padding: 8px 16px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.learning-hint-btn:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: #eef0f4;
+}
+
+.learning-done {
+    text-align: center;
+    align-items: center;
+    padding: 44px 32px;
+}
+
+.learning-done__icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background-color: rgba(123, 173, 69, 0.2);
+    color: #9be05a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.learning-done__subtitle {
+    margin: 0;
+    color: #a9aebc;
+    font-size: 16px;
+    max-width: 420px;
+    line-height: 1.5;
+}
+
+.learning-done__actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 8px;
+}
+
+.learning-done__link {
+    display: inline-block;
+    padding: 12px 22px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 15px;
+    background-color: var(--third);
+    color: #ffffff;
+    transition: background-color 0.15s ease;
+}
+
+.learning-done__link:hover {
+    background-color: var(--second);
+}
+
+.learning-done__link--primary {
+    background-color: #7bad45;
+}
+
+.learning-done__link--primary:hover {
+    background-color: #89be51;
+}
+
 /* Mobile-specific styles */
 @media only screen and (max-width: 990px) {
     body {
@@ -423,5 +694,29 @@ nav a:hover {
 
     .storyname {
         font-size: 45px;
-}
+    }
+
+    .learning-wrapper {
+        max-width: 100%;
+    }
+
+    .learning-card {
+        padding: 28px 20px;
+    }
+
+    .learning-input-row {
+        flex-direction: column;
+    }
+
+    .learning-input-row .input-answer {
+        width: 100%;
+        box-sizing: border-box;
+        height: 68px;
+        font-size: 26px;
+    }
+
+    .learning-submit {
+        height: 64px;
+        font-size: 24px;
+    }
 }

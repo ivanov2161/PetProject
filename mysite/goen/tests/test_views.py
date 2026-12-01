@@ -77,9 +77,86 @@ class ViewsSecurityAndBehaviorTestCase(TestCase):
         self.assertEqual(200, resp.status_code)
         self.assertContains(resp, 'Short Story')
 
-    def test_learning_words_post_right_answer_strips_whitespace(self):
+    def test_learning_words_right_answer_advances_immediately_to_next_word(self):
+        second_word = Word.objects.create(
+            word_original='world',
+            word_translate='мир',
+            word_description='Hello *****.',
+            story=self.story,
+        )
+        second_wl = WordLearned.objects.create(learn_person=self.user, learn_word=second_word)
+
         self.client.force_login(self.user)
-        resp = self.client.post(reverse('learningWords'), {'answer': '  Hello  '})
-        self.assertEqual(200, resp.status_code)
+        next_page = self.client.post(
+            reverse('learningWords'),
+            {'answer': '  Hello  ', 'word_learned_id': self.alice_wl.pk},
+            follow=True,
+        )
+        self.assertRedirects(next_page, reverse('learningWords'))
+
         self.alice_wl.refresh_from_db()
         self.assertEqual(1, self.alice_wl.progress)
+
+        # Redirected page shows the next word immediately plus green feedback for the previous one
+        self.assertEqual(200, next_page.status_code)
+        self.assertTrue(next_page.context['has_words'])
+        self.assertEqual(second_word.pk, next_page.context['word'].pk)
+        self.assertEqual('hello', next_page.context['last_result']['word_original'])
+        self.assertEqual(1, next_page.context['dict_vars']['amount_words_today'])
+
+        # Answer second (last) word -> moves to completion screen
+        resp2 = self.client.post(
+            reverse('learningWords'),
+            {'answer': 'world', 'word_learned_id': second_wl.pk},
+            follow=True,
+        )
+        self.assertEqual(200, resp2.status_code)
+        self.assertFalse(resp2.context['has_words'])
+        self.assertEqual('world', resp2.context['last_result']['word_original'])
+        self.assertContains(resp2, 'The words are over')
+
+    def test_learning_words_wrong_answer_stays_on_same_word(self):
+        self.client.force_login(self.user)
+        resp = self.client.post(
+            reverse('learningWords'),
+            {'answer': 'wrong', 'word_learned_id': self.alice_wl.pk},
+        )
+        self.assertEqual(200, resp.status_code)
+        self.assertEqual('wrong', resp.context['dict_vars']['status'])
+        self.assertEqual('wrong', resp.context['dict_vars']['wrong_attempt'])
+        self.assertEqual(self.word.pk, resp.context['word'].pk)
+        self.alice_wl.refresh_from_db()
+        self.assertEqual(0, self.alice_wl.progress)
+
+    def test_learning_words_see_translate_shows_hint_and_decreases_progress(self):
+        self.alice_wl.progress = 3
+        self.alice_wl.save(update_fields=['progress'])
+        self.client.force_login(self.user)
+
+        resp = self.client.post(
+            reverse('learningWords'),
+            {'seeTranslate': 'seeTranslate', 'word_learned_id': self.alice_wl.pk},
+        )
+        self.assertEqual(200, resp.status_code)
+        self.assertEqual('hint', resp.context['dict_vars']['status'])
+        self.assertEqual('hello', resp.context['dict_vars']['answer'])
+        self.alice_wl.refresh_from_db()
+        self.assertEqual(2, self.alice_wl.progress)
+
+    def test_learning_words_stale_word_id_redirects_without_penalty(self):
+        second_word = Word.objects.create(
+            word_original='world',
+            word_translate='мир',
+            word_description='Hello *****.',
+            story=self.story,
+        )
+        second_wl = WordLearned.objects.create(learn_person=self.user, learn_word=second_word)
+        self.client.force_login(self.user)
+
+        # Answer first word
+        self.client.post(reverse('learningWords'), {'answer': 'hello', 'word_learned_id': self.alice_wl.pk})
+        # Re-submitting the already answered word_learned_id should redirect cleanly without marking second word wrong
+        resp = self.client.post(reverse('learningWords'), {'answer': 'hello', 'word_learned_id': self.alice_wl.pk})
+        self.assertRedirects(resp, reverse('learningWords'))
+        second_wl.refresh_from_db()
+        self.assertEqual(0, second_wl.progress)

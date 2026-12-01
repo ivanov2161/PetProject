@@ -9,8 +9,16 @@ from django.views.generic import CreateView
 from .forms import RegisterUserForm, LoginUserForm, UploadStory, Answer
 from .models import Story, WordLearned
 from .utils import DataMixin
-from .services import get_words_to_learn, add_word_to_learn, check_exist_words_to_learn, see_translate, right_answer, \
-    wrong_answer, get_ranking_list
+from .services import (
+    LEARNED_REPEAT_THRESHOLD,
+    add_word_to_learn,
+    check_exist_words_to_learn,
+    get_ranking_list,
+    get_words_to_learn,
+    right_answer,
+    see_translate,
+    wrong_answer,
+)
 
 
 class RegisterUser(DataMixin, CreateView):
@@ -58,31 +66,83 @@ def logout_user(request):
 @login_required
 def learning_words(request):
     user = request.user
-    dict_vars = {'answer': '...',
-                 'out': '...',
-                 'out_color': 'white',
-                 'display_btn_next': 'none',
-                 'amount_words_today': '0',
-                 'progress': '0'}
-    if check_exist_words_to_learn(user):
-        words_list = get_words_to_learn(user)
-        word = words_list.first().learn_word
-        dict_vars['amount_words_today'] = words_list.count()
-        dict_vars['progress'] = words_list.first().progress
+    last_result = request.session.pop('learning_feedback', None)
+    dict_vars = {
+        'answer': '',
+        'out': '',
+        'out_color': '',
+        'status': '',
+        'wrong_attempt': '',
+        'amount_words_today': 0,
+        'progress': 0,
+        'max_progress': LEARNED_REPEAT_THRESHOLD,
+    }
 
+    words_list = get_words_to_learn(user)
+    active_wl = None
+
+    if words_list.exists():
         if request.method == 'POST':
+            word_learned_id = request.POST.get('word_learned_id')
+            if word_learned_id and word_learned_id.isdigit():
+                active_wl = words_list.filter(pk=int(word_learned_id)).first()
+            else:
+                active_wl = words_list.first()
+
+            if active_wl is None:
+                return redirect('learningWords')
+
+            word = active_wl.learn_word
+            target_qs = words_list.filter(pk=active_wl.pk)
+
             if request.POST.get('seeTranslate') == 'seeTranslate':
-                see_translate(dict_vars, words_list, word, user)
-            elif word.word_original == request.POST.get('answer', '').strip().lower():
-                right_answer(dict_vars, words_list, word, user)
+                see_translate(dict_vars, target_qs, word, user)
+                dict_vars['status'] = 'hint'
+                active_wl.refresh_from_db()
+            elif word.word_original.strip().lower() == request.POST.get('answer', '').strip().lower():
+                right_answer(dict_vars, target_qs, word, user)
+                request.session['learning_feedback'] = {
+                    'compliment': dict_vars['out'],
+                    'word_original': word.word_original,
+                    'word_translate': word.word_translate,
+                    'progress': dict_vars['progress'],
+                    'is_learned': dict_vars['progress'] >= LEARNED_REPEAT_THRESHOLD,
+                }
+                return redirect('learningWords')
             else:
                 wrong_answer(dict_vars)
-    else:
-        word = {'word_translate': 'The words are over'}
-        dict_vars['answer'] = 'We are waiting for you tomorrow!'
+                dict_vars['status'] = 'wrong'
+                dict_vars['wrong_attempt'] = request.POST.get('answer', '').strip()
+        else:
+            active_wl = words_list.first()
 
-    return render(request, 'learningWords.html', {'answerForm': Answer(), 'word': word,
-                                                  'dict_vars': dict_vars})
+        dict_vars['amount_words_today'] = words_list.count()
+        dict_vars['progress'] = active_wl.progress
+        return render(
+            request,
+            'learningWords.html',
+            {
+                'has_words': True,
+                'answerForm': Answer(),
+                'word': active_wl.learn_word,
+                'word_learned': active_wl,
+                'dict_vars': dict_vars,
+                'last_result': last_result,
+            },
+        )
+
+    return render(
+        request,
+        'learningWords.html',
+        {
+            'has_words': False,
+            'answerForm': Answer(),
+            'word': None,
+            'word_learned': None,
+            'dict_vars': dict_vars,
+            'last_result': last_result,
+        },
+    )
 
 
 def list_of_stories(request):

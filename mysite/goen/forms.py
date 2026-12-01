@@ -8,8 +8,21 @@ CSS_CLASS = 'input-answer'
 
 
 class Answer(forms.Form):
-    answer = forms.CharField(max_length=128, label='',
-                             widget=forms.TextInput(attrs={'autofocus': True, 'class': CSS_CLASS}))
+    answer = forms.CharField(
+        max_length=128,
+        label='',
+        widget=forms.TextInput(
+            attrs={
+                'autofocus': True,
+                'autocomplete': 'off',
+                'autocapitalize': 'none',
+                'autocorrect': 'off',
+                'spellcheck': 'false',
+                'placeholder': 'Type English word and press Enter...',
+                'class': CSS_CLASS,
+            }
+        ),
+    )
 
 
 class RegisterUserForm(UserCreationForm):
