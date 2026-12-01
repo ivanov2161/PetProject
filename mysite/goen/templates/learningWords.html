@@ -69,6 +69,9 @@
                         Show answer (-1 progress) · 2× Enter
                     </button>
                 </form>
+                <button class="learning-hint-btn" id="sound-toggle" type="button" aria-label="Toggle sound">
+                    🔊 Sound on
+                </button>
             </div>
         </div>
         {% else %}
@@ -89,6 +92,63 @@
 document.addEventListener('DOMContentLoaded', function () {
     var input = document.getElementById('id_answer');
     var hintForm = document.getElementById('hint-form');
+    var soundToggle = document.getElementById('sound-toggle');
+    var SOUND_KEY = 'goen_sound_enabled';
+
+    function isSoundEnabled() {
+        return localStorage.getItem(SOUND_KEY) !== 'false';
+    }
+
+    function updateSoundButton() {
+        if (!soundToggle) return;
+        soundToggle.textContent = isSoundEnabled() ? '🔊 Sound on' : '🔇 Muted';
+    }
+
+    if (soundToggle) {
+        updateSoundButton();
+        soundToggle.addEventListener('click', function () {
+            localStorage.setItem(SOUND_KEY, isSoundEnabled() ? 'false' : 'true');
+            updateSoundButton();
+        });
+    }
+
+    function playTone(notes) {
+        if (!isSoundEnabled()) return;
+        var AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        try {
+            var ctx = new AudioCtx();
+            var now = ctx.currentTime;
+            notes.forEach(function (n) {
+                var osc = ctx.createOscillator();
+                var gain = ctx.createGain();
+                osc.type = n.type || 'sine';
+                osc.frequency.setValueAtTime(n.freq, now + n.delay);
+                gain.gain.setValueAtTime(0.001, now + n.delay);
+                gain.gain.exponentialRampToValueAtTime(n.vol || 0.12, now + n.delay + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + n.delay + n.dur);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now + n.delay);
+                osc.stop(now + n.delay + n.dur + 0.02);
+            });
+        } catch (e) {
+            // Ignore autoplay restrictions if any
+        }
+    }
+
+    {% if last_result %}
+    playTone([
+        { freq: 523.25, delay: 0.0, dur: 0.16, vol: 0.11, type: 'sine' },
+        { freq: 659.25, delay: 0.09, dur: 0.24, vol: 0.12, type: 'sine' }
+    ]);
+    {% elif dict_vars.status == 'wrong' %}
+    playTone([
+        { freq: 240.0, delay: 0.0, dur: 0.14, vol: 0.09, type: 'triangle' },
+        { freq: 185.0, delay: 0.1, dur: 0.20, vol: 0.09, type: 'triangle' }
+    ]);
+    {% endif %}
+
     if (!input) {
         return;
     }
