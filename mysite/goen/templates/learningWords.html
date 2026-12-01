@@ -61,11 +61,12 @@
             {% endif %}
 
             <div class="learning-actions">
-                <form class="learning-hint-form" method="post">
+                <form class="learning-hint-form" id="hint-form" method="post">
                     {% csrf_token %}
                     <input type="hidden" name="word_learned_id" value="{{ word_learned.pk }}">
-                    <button class="learning-hint-btn" type="submit" name="seeTranslate" value="seeTranslate">
-                        Show answer (-1 progress)
+                    <input type="hidden" name="seeTranslate" value="seeTranslate">
+                    <button class="learning-hint-btn" type="submit">
+                        Show answer (-1 progress) · 2× Enter
                     </button>
                 </form>
             </div>
@@ -87,10 +88,32 @@
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     var input = document.getElementById('id_answer');
-    if (input) {
-        input.focus();
-        input.select();
+    var hintForm = document.getElementById('hint-form');
+    if (!input) {
+        return;
     }
+
+    input.focus();
+    input.select();
+
+    var lastEmptyEnterTime = 0;
+    input.addEventListener('keydown', function (event) {
+        if (event.key !== 'Enter') {
+            return;
+        }
+        if (input.value.trim() !== '') {
+            return;
+        }
+
+        event.preventDefault();
+        var now = Date.now();
+        if (now - lastEmptyEnterTime <= 450 && hintForm) {
+            lastEmptyEnterTime = 0;
+            hintForm.submit();
+        } else {
+            lastEmptyEnterTime = now;
+        }
+    });
 });
 </script>
 {% endblock %}
