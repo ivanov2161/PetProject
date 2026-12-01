@@ -2,29 +2,38 @@
 <html lang="en">
 <head>
     {% load static %}
-    <link rel="stylesheet" href="{% static 'css/style.css' %}" media="screen">
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}" media="screen">
     <title>{% block title %} GoEn {% endblock %}</title>
     {% block head %} {% endblock %}
 </head>
 <body>
-<nav>
-    <ul>
-        <li><a href="/">Home</a></li>
-        {% if request.user.is_authenticated %}
-        <li><a>{{user.username}}</a></li>
-        <li><a href="/logout/">Exit</a></li>
-        {% else %}
-        <li><a href="/login/">Sign In</a></li>
-        <li><a href="/register/">Sign Up</a></li>
-        {% endif %}
-        <li><a href="/about/">About</a></li>
-    </ul>
+<nav class="navbar">
+    <div class="navbar-inner">
+        <a class="navbar-brand" href="/">GoEn</a>
+        <ul class="navbar-links">
+            <li><a href="/">Home</a></li>
+            {% if request.user.is_authenticated %}
+            <li><a href="/listOfStories/">Stories</a></li>
+            <li><a href="/showMyWords/">My Words</a></li>
+            <li><a href="/learningWords/">Learn</a></li>
+            <li class="navbar-user">{{ user.username }}</li>
+            <li><a href="/logout/">Exit</a></li>
+            {% else %}
+            <li><a href="/login/">Sign In</a></li>
+            <li><a href="/register/">Sign Up</a></li>
+            {% endif %}
+            <li><a href="/about/">About</a></li>
+        </ul>
+    </div>
 </nav>
 
-{% block content %} {% endblock %}
+<main class="main-content">
+    {% block content %} {% endblock %}
+</main>
 
-<footer>
+<footer class="site-footer">
     <p>It's a Pet-project. Please read <a class="link" href="/about/">about</a></p>
 </footer>
 </body>
