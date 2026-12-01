@@ -133,17 +133,22 @@ def _date_update(count: int) -> datetime.date:
     return datetime.now().date() + timedelta(days=count)
 
 
+def mask_word_in_sentence(sentence: str, word: str) -> str:
+    """Mask all occurrences of word in sentence regardless of letter case."""
+    if not sentence or not word:
+        return sentence
+    return re.sub(r'\b' + re.escape(word) + r'\b', '*' * len(word), sentence, flags=re.IGNORECASE)
+
+
 def _get_sentence_by_word(story: str, word: str) -> str:
     story += '.'
-    sentence = 'No sentence'
-    try:
-        pattern = re.compile(r"([A-Z][^.!?]*({})[^.!?]*[.!?])".format(word))
-        sentence = pattern.findall(story)[0][0].replace(word, '*' * len(word))
-        return sentence
-    except IndexError:
-        try:
-            pattern = re.compile(r"(({})[^.!?]*[^.!?])".format(word), re.IGNORECASE)
-            sentence = pattern.findall(story)[0][0].replace(word.capitalize(), '*' * len(word))
-            return sentence
-        except IndexError:
-            return sentence
+    escaped_word = re.escape(word)
+    patterns = [
+        re.compile(r"([A-Z][^.!?]*\b{}\b[^.!?]*[.!?])".format(escaped_word), re.IGNORECASE),
+        re.compile(r"(\b{}\b[^.!?]*[.!?]?)".format(escaped_word), re.IGNORECASE),
+    ]
+    for pattern in patterns:
+        match = pattern.search(story)
+        if match:
+            return mask_word_in_sentence(match.group(1).strip(), word)
+    return 'No sentence'

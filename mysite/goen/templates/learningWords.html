@@ -31,8 +31,8 @@
 
             <div class="learning-prompt">
                 <h1 class="learning-word">{{ word.word_translate }}</h1>
-                {% if word.word_description and word.word_description != 'No sentence' %}
-                <p class="learning-sentence">{{ word.word_description }}</p>
+                {% if dict_vars.masked_description and dict_vars.masked_description != 'No sentence' %}
+                <p class="learning-sentence">{{ dict_vars.masked_description }}</p>
                 {% endif %}
             </div>
 

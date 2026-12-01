@@ -15,6 +15,7 @@ from .services import (
     check_exist_words_to_learn,
     get_ranking_list,
     get_words_to_learn,
+    mask_word_in_sentence,
     right_answer,
     see_translate,
     wrong_answer,
@@ -118,6 +119,10 @@ def learning_words(request):
 
         dict_vars['amount_words_today'] = words_list.count()
         dict_vars['progress'] = active_wl.progress
+        dict_vars['masked_description'] = mask_word_in_sentence(
+            active_wl.learn_word.word_description,
+            active_wl.learn_word.word_original,
+        )
         return render(
             request,
             'learningWords.html',

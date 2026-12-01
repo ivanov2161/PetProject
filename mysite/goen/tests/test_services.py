@@ -191,3 +191,13 @@ class DeleteSymbolsTestCases(TestCase):
     def test_delete_symbols(self):
         result = _delete_symbols('test%#$')
         self.assertEqual('test', result)
+
+
+class MaskWordInSentenceTestCase(TestCase):
+    def test_masks_lowercase_and_capitalized_occurrences(self):
+        from goen.services import _get_sentence_by_word, mask_word_in_sentence
+
+        self.assertEqual('******* Emma', mask_word_in_sentence('replied Emma', 'replied'))
+        self.assertEqual('******* Emma.', _get_sentence_by_word('replied Emma', 'replied'))
+        self.assertEqual('Emma ******* loudly.', _get_sentence_by_word('Emma Replied loudly.', 'replied'))
+
