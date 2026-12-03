@@ -7,24 +7,31 @@
 <div class="container">
     <div class="grid-container-home">
         <div class="grid-item-home">
-            <h2>Learn English by short Stories</h2>
-            <h1>WELCOME TO GOEN</h1>
-            <h2>Today {{amount}} words to learn </h2>
-        </div>
-        <div class="grid-item-home">
+            <p class="home-subtitle">Learn English by short stories</p>
+            <h1 class="home-title">WELCOME TO GOEN</h1>
             {% if request.user.is_authenticated %}
+            <p class="home-counter">Today <strong>{{ amount }}</strong> words to learn</p>
+            {% else %}
+            <p class="home-counter">Sign in to start building your vocabulary</p>
+            {% endif %}
+        </div>
+        <div class="home-actions">
+            {% if request.user.is_authenticated %}
+            <a href="/learningWords/">
+                <button class="button-custom button-custom--primary">Go to Learn</button>
+            </a>
             <a href="/listOfStories/">
                 <button class="button-custom">Watch all stories</button>
             </a>
             <a href="/showMyWords/">
                 <button class="button-custom">Watch my words</button>
             </a>
-            <a href="/learningWords/">
-                <button class="button-custom">Go to Learn</button>
-            </a>
             {% else %}
             <a href="/login/">
-                <button class="button-custom">Go to Learn</button>
+                <button class="button-custom button-custom--primary">Go to Learn</button>
+            </a>
+            <a href="/listOfStories/">
+                <button class="button-custom">Browse stories</button>
             </a>
             {% endif %}
         </div>
@@ -32,39 +39,28 @@
 
     <h2 class="center-text">RANKING</h2>
 
-    <table class="table-home">
-        <tr class="table-home-tr">
-            <th class="table-home-th">
-                Username
-            </th>
-            <th class="table-home-th">
-                Points
-            </th>
-            <th class="table-home-th">
-                Learning words
-            </th>
-            <th class="table-home-th">
-                Learned words
-            </th>
-        </tr>
-        {% for user in users%}
-        <tr>
-            <td class="table-home-td">
-                {{user}}
-            </td>
-            <td class="table-home-td">
-                {{ranking_list|get_points:user}}
-            </td>
-            <td class="table-home-td">
-                {{ranking_list|get_amount_learning_words:user}}
-            </td>
-            <td class="table-home-td">
-                {{ranking_list|get_amount_learned_words:user}}
-            </td>
-            {% endfor %}
-        </tr>
-
-    </table>
+    <div class="table-wrapper">
+        <table class="table-home">
+            <thead>
+                <tr class="table-home-tr">
+                    <th class="table-home-th">Username</th>
+                    <th class="table-home-th">Points</th>
+                    <th class="table-home-th">Learning words</th>
+                    <th class="table-home-th">Learned words</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ranked_user in users %}
+                <tr>
+                    <td class="table-home-td">{{ ranked_user }}</td>
+                    <td class="table-home-td">{{ ranking_list|get_points:ranked_user }}</td>
+                    <td class="table-home-td">{{ ranking_list|get_amount_learning_words:ranked_user }}</td>
+                    <td class="table-home-td">{{ ranking_list|get_amount_learned_words:ranked_user }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 </div>
 
 {% endblock %}

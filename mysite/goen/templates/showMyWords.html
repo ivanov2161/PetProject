@@ -4,43 +4,37 @@
 {% load custom_filters %}
 
 <div class="container">
+    <h1 class="center-text">MY WORDS</h1>
 
-    <h2 class="center-text">MY WORDS</h2>
-
-    <table class="table-home">
-        <tr class="table-home-tr">
-            <th class="table-home-th">
-                Word
-            </th>
-            <th class="table-home-th">
-                Translate
-            </th>
-            <th class="table-home-th">
-                Next learn date
-            </th>
-            <th class="table-home-th">
-                Progress
-            </th>
-        </tr>
-        {% for item in words%}
-        <tr>
-            <td class="table-home-td">
-                {{ item.learn_word.word_original}}
-            </td>
-            <td class="table-home-td">
-                {{ item.learn_word.word_translate}}
-            </td>
-            <td class="table-home-td">
-                {{item.next_day_learn}}
-            </td>
-            <td class="table-home-td">
-                <div class="progress-bar table">
-                    <div class="progress-value table" style="width: {{item.progress|multiply:14.2857142}}%;"></div>
-                </div>
-            </td>
-
-        </tr>
-        {% endfor %}
+    <div class="table-wrapper">
+        <table class="table-home">
+            <thead>
+                <tr class="table-home-tr">
+                    <th class="table-home-th">Word</th>
+                    <th class="table-home-th">Translate</th>
+                    <th class="table-home-th">Next learn date</th>
+                    <th class="table-home-th">Progress</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in words %}
+                <tr>
+                    <td class="table-home-td">{{ item.learn_word.word_original }}</td>
+                    <td class="table-home-td">{{ item.learn_word.word_translate }}</td>
+                    <td class="table-home-td">{{ item.next_day_learn }}</td>
+                    <td class="table-home-td">
+                        <div class="progress-bar">
+                            <div class="progress-value" style="width: {{ item.progress|multiply:14.2857142 }}%;"></div>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td class="table-home-td" colspan="4">You haven't added any words yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
         </table>
+    </div>
 </div>
-        {% endblock %}
+{% endblock %}

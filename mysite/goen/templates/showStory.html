@@ -5,51 +5,50 @@
 
 <script type="text/javascript">
 $(document).ready(function () {
-
     if (localStorage.getItem("my_app_name_here-quote-scroll") != null) {
         $(window).scrollTop(localStorage.getItem("my_app_name_here-quote-scroll"));
     }
 
-    $(window).on("scroll", function() {
+    $(window).on("scroll", function () {
         localStorage.setItem("my_app_name_here-quote-scroll", $(window).scrollTop());
     });
-
-  });
-
+});
 </script>
 {% endblock %}
 {% block content %}
 
 <div class="container">
+    <div class="story-reader-card">
+        <h1>{{ name_story }}</h1>
+        <p>Click on any word to add it to your learning list</p>
 
-    <h1>{{name_story}}</h1>
-    <h3> Click on word to add</h3>
-
-    <form method="post">
-        {% csrf_token %}
-        {% for item in story %}
-        <p class="show-story">
-            {% for word in item.split %}
-            <button class="btn-text" name="add" value={{word}}>{{ word }}</button>
+        <form method="post">
+            {% csrf_token %}
+            {% for item in story %}
+            <p class="show-story">
+                {% for word in item.split %}
+                <button class="btn-text" name="add" value="{{ word }}">{{ word }}</button>
+                {% endfor %}
+            </p>
             {% endfor %}
-        </p>
-        {% endfor %}
-    </form>
+        </form>
+    </div>
 
-    <h1>Added words to learn</h1>
-    <h3>Click on word to delete</h3>
+    <div class="story-reader-card">
+        <h2>Added words to learn</h2>
+        <p>Click on a word to remove it</p>
 
-    <p class="show-story">
-    <form method="post">
-        {% csrf_token %}
-        {% for item in words %}
-        <button class="btn-text" name="delete" value={{item.pk}}>{{item.learn_word.word_original}} -
-            {{item.learn_word.word_translate}}
-        </button>
-        <br>
-        {% endfor %}
-    </form>
-    </p>
+        <form method="post" class="added-words-list">
+            {% csrf_token %}
+            {% for item in words %}
+            <button class="added-word-chip" name="delete" value="{{ item.pk }}">
+                {{ item.learn_word.word_original }} — {{ item.learn_word.word_translate }}
+            </button>
+            {% empty %}
+            <p>No words added from this story yet.</p>
+            {% endfor %}
+        </form>
+    </div>
 </div>
 
 {% endblock %}

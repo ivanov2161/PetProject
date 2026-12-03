@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 
 
@@ -37,7 +38,7 @@ class WordLearned(models.Model):
     progress = models.IntegerField(default=0)
     next_day_learn = models.DateField(auto_now_add=True)
     is_learned = models.BooleanField(default=False)
-    learn_person = models.CharField(max_length=128)
+    learn_person = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     learn_word = models.ForeignKey(Word, on_delete=models.CASCADE)
 
     class Meta:

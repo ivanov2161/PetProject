@@ -3,28 +3,28 @@
 {% block content %}
 {% load static %}
 
-    <div class="container">
+<div class="container">
+    <div class="content-card">
+        <h1>About GoEn</h1>
+        <p>This is a site for studying English words by short stories.</p>
 
-        <h3>This is a site for study English words by short stories</h3>
-        <h4>Start learning</h4>
-        <p>1. After registration, go to the stories section and add the unknown words.
-        <p>2. Next from the home page follow the link "Go to learn"</p>
-        <p>3. Enjoy learning</p>
-        <h4>Learning rules</h4>
+        <h3>Start learning</h3>
+        <p>1. After registration, go to the stories section and add unknown words.</p>
+        <p>2. Next, from the home page follow the link "Go to Learn".</p>
+        <p>3. Enjoy learning!</p>
+
+        <h3>Learning rules</h3>
         <p>A word is considered learned after seven successful repeats.</p>
-        <p>Next study date = current date + day * word repeat count</p>
-        <p>If you clicked the "See translate" button the counter decreases by one</p>
-        <h4>Contact me:</h4>
-        <p>
-            <a href="mailto:ivanov2161@gmail.com"><img src="{% static 'images/logos/email.png' %}"></a>
-            <a href="https://www.instagram.com/_.pavelivanov._/"><img
-                    src="{% static 'images/logos/instagram.png' %}"></a>
-            <a href="https://t.me/katull_ivy"><img src="{% static 'images/logos/telegram.png' %}"></a>
-        </p>
+        <p>Next study date = current date + day * word repeat count.</p>
+        <p>If you click "Show answer" (or press Enter twice), the counter decreases by one.</p>
 
-        <p>Site created by framework Django</p>
-
+        <h3>Contact me</h3>
+        <div class="social-links">
+            <a href="mailto:ivanov2161@gmail.com"><img src="{% static 'images/logos/email.png' %}" alt="Email"></a>
+            <a href="https://www.instagram.com/_.pavelivanov._/"><img src="{% static 'images/logos/instagram.png' %}" alt="Instagram"></a>
+            <a href="https://t.me/katull_ivy"><img src="{% static 'images/logos/telegram.png' %}" alt="Telegram"></a>
+        </div>
     </div>
-    
-    <div id="text-container"></div>
+</div>
+
 {% endblock %}

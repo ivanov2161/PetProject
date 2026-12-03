@@ -7,13 +7,17 @@
     <div class="grid-container-stories">
         {% for item in stories %}
         <div class="grid-item-stories">
-            <a class="link" href="/showStory/{{item.pk}}">
-                <img class="img-story" src="{{item.cover.url}}">
-                <p class="storyname">{{ item.name }}</p></a>
+            <a class="story-card-link" href="/showStory/{{ item.pk }}">
+                {% if item.cover %}
+                <img class="img-story" src="{{ item.cover.url }}" alt="{{ item.name }}">
+                {% else %}
+                <div class="story-cover-placeholder">{{ item.name }}</div>
+                {% endif %}
+                <p class="storyname">{{ item.name }}</p>
+            </a>
         </div>
         {% endfor %}
     </div>
 </div>
-
 
 {% endblock %}

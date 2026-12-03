@@ -3,53 +3,177 @@
 {% load custom_filters %}
 {% block content %}
 <div class="container">
-    <div class="grid-container-learning">
-        <div class="grid-item-learning">
-            <h3>{{ dict_vars.amount_words_today }} words left</h3>
+    <div class="learning-wrapper">
+        {% if last_result %}
+        <div class="learning-banner learning-banner--success" role="status">
+            <span class="learning-banner__badge">✓ {{ last_result.compliment }}</span>
+            <span class="learning-banner__detail">
+                <strong>{{ last_result.word_original }}</strong> — {{ last_result.word_translate }}
+                {% if last_result.is_learned %}
+                    <span class="learning-pill learning-pill--learned">Learned!</span>
+                {% else %}
+                    <span class="learning-pill">{{ last_result.progress }} / {{ dict_vars.max_progress }}</span>
+                {% endif %}
+            </span>
         </div>
-        <div class="grid-item-learning">
-            <h1>{{ word.word_translate }}</h1>
-        </div>
-        <div class="grid-item-learning">
-            <div class="progress-bar">
-                <div class="progress-value" style="width: {{dict_vars.progress|multiply:14.2857142}}%;"></div>
+        {% endif %}
+
+        {% if has_words %}
+        <div class="learning-card">
+            <div class="learning-header">
+                <span class="learning-counter">{{ dict_vars.amount_words_today }} words left</span>
+                <span class="learning-progress-label">{{ dict_vars.progress }} / {{ dict_vars.max_progress }}</span>
             </div>
-        </div>
 
-        <form class="form-login" method="post" autocomplete="off">
-            {% csrf_token %}
-            <div class="u-form-group u-form-name">
-                {{ answerForm.as_p }}
+            <div class="learning-progress-track">
+                <div class="learning-progress-fill" style="width: {{ dict_vars.progress|multiply:14.2857142 }}%;"></div>
             </div>
-            <input class="button-custom small"  type="submit" value="Check">
-        </form>
 
-        <div class="grid-item-learning">
-            <h2>{{ dict_vars.answer }}</h2>
-        </div>
-        <div class="grid-item-learning">
-            <h2 style="color:{{dict_vars.out_color}};">{{ dict_vars.out }}</h2>
-        </div>
-        <div class="grid-item-learning" style="display:{{dict_vars.display_btn_next}};">
-            <a href="/learningWords" accesskey="\" style="display:{{dict_vars.display_btn_next}};">
-                <button class="button-custom small">NEXT</button>
-            </a>
-        </div>
-        <div class="grid-item-learning">
+            <div class="learning-prompt">
+                <h1 class="learning-word">{{ word.word_translate }}</h1>
+                {% if dict_vars.masked_description and dict_vars.masked_description != 'No sentence' %}
+                <p class="learning-sentence">{{ dict_vars.masked_description }}</p>
+                {% endif %}
+            </div>
 
-            <form class="button-custom see-translate" method="post">
+            <form class="learning-form" method="post" autocomplete="off">
                 {% csrf_token %}
-                <button class="button-custom see-translate"
-                        name="seeTranslate" value="seeTranslate">SEE
-                    TRANSLATE
-                </button>
-
+                <input type="hidden" name="word_learned_id" value="{{ word_learned.pk }}">
+                <div class="learning-input-row">
+                    {{ answerForm.answer }}
+                    <button class="learning-submit" type="submit">Check ↵</button>
+                </div>
             </form>
-        </div>
-        <div class="grid-item-learning">
-            <p class="sentence-text">{{ word.word_description }}</p>
-        </div>
-    </div>
 
+            {% if dict_vars.status == 'wrong' %}
+            <div class="learning-feedback learning-feedback--wrong" role="alert">
+                <strong>{{ dict_vars.out }}</strong>
+                {% if dict_vars.wrong_attempt %}
+                    — «{{ dict_vars.wrong_attempt }}» is not right. Try again!
+                {% else %}
+                    — Please type the word and press Enter.
+                {% endif %}
+            </div>
+            {% elif dict_vars.status == 'hint' %}
+            <div class="learning-feedback learning-feedback--hint" role="status">
+                Answer: <strong>{{ dict_vars.answer }}</strong> — type it above and press Enter.
+            </div>
+            {% endif %}
+
+            <div class="learning-actions">
+                <form class="learning-hint-form" id="hint-form" method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="word_learned_id" value="{{ word_learned.pk }}">
+                    <input type="hidden" name="seeTranslate" value="seeTranslate">
+                    <button class="learning-hint-btn" type="submit">
+                        Show answer (-1 progress) · 2× Enter
+                    </button>
+                </form>
+                <button class="learning-hint-btn" id="sound-toggle" type="button" aria-label="Toggle sound">
+                    🔊 Sound on
+                </button>
+            </div>
+        </div>
+        {% else %}
+        <div class="learning-card learning-done">
+            <div class="learning-done__icon">✓</div>
+            <h1 class="learning-word">The words are over</h1>
+            <p class="learning-done__subtitle">Great job! We are waiting for you tomorrow — or add new words from a story.</p>
+            <div class="learning-done__actions">
+                <a class="learning-done__link learning-done__link--primary" href="/listOfStories/">Browse stories</a>
+                <a class="learning-done__link" href="/">Back to Home</a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var input = document.getElementById('id_answer');
+    var hintForm = document.getElementById('hint-form');
+    var soundToggle = document.getElementById('sound-toggle');
+    var SOUND_KEY = 'goen_sound_enabled';
+
+    function isSoundEnabled() {
+        return localStorage.getItem(SOUND_KEY) !== 'false';
+    }
+
+    function updateSoundButton() {
+        if (!soundToggle) return;
+        soundToggle.textContent = isSoundEnabled() ? '🔊 Sound on' : '🔇 Muted';
+    }
+
+    if (soundToggle) {
+        updateSoundButton();
+        soundToggle.addEventListener('click', function () {
+            localStorage.setItem(SOUND_KEY, isSoundEnabled() ? 'false' : 'true');
+            updateSoundButton();
+        });
+    }
+
+    function playTone(notes) {
+        if (!isSoundEnabled()) return;
+        var AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        try {
+            var ctx = new AudioCtx();
+            var now = ctx.currentTime;
+            notes.forEach(function (n) {
+                var osc = ctx.createOscillator();
+                var gain = ctx.createGain();
+                osc.type = n.type || 'sine';
+                osc.frequency.setValueAtTime(n.freq, now + n.delay);
+                gain.gain.setValueAtTime(0.001, now + n.delay);
+                gain.gain.exponentialRampToValueAtTime(n.vol || 0.12, now + n.delay + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + n.delay + n.dur);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now + n.delay);
+                osc.stop(now + n.delay + n.dur + 0.02);
+            });
+        } catch (e) {
+            // Ignore autoplay restrictions if any
+        }
+    }
+
+    {% if last_result %}
+    playTone([
+        { freq: 523.25, delay: 0.0, dur: 0.16, vol: 0.11, type: 'sine' },
+        { freq: 659.25, delay: 0.09, dur: 0.24, vol: 0.12, type: 'sine' }
+    ]);
+    {% elif dict_vars.status == 'wrong' %}
+    playTone([
+        { freq: 240.0, delay: 0.0, dur: 0.14, vol: 0.09, type: 'triangle' },
+        { freq: 185.0, delay: 0.1, dur: 0.20, vol: 0.09, type: 'triangle' }
+    ]);
+    {% endif %}
+
+    if (!input) {
+        return;
+    }
+
+    input.focus();
+    input.select();
+
+    var lastEmptyEnterTime = 0;
+    input.addEventListener('keydown', function (event) {
+        if (event.key !== 'Enter') {
+            return;
+        }
+        if (input.value.trim() !== '') {
+            return;
+        }
+
+        event.preventDefault();
+        var now = Date.now();
+        if (now - lastEmptyEnterTime <= 450 && hintForm) {
+            lastEmptyEnterTime = 0;
+            hintForm.submit();
+        } else {
+            lastEmptyEnterTime = now;
+        }
+    });
+});
+</script>
 {% endblock %}
