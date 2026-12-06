@@ -58,6 +58,49 @@ $(document).ready(function () {
     });
 });
 </script>
+<style>
+.story-reader-card {
+    max-width: 720px;
+    margin: 0 auto 28px;
+    padding: 44px 52px;
+    background: #e8dcc2;
+    color: #35281a;
+    border: 1px solid #d4c4a1;
+    border-radius: 12px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.32);
+}
+.story-reader-card h1,
+.story-reader-card h2 {
+    font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+    color: #21180f;
+}
+.story-reader-card > p {
+    color: #68553f;
+}
+.show-story {
+    font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+    font-size: 1.2rem;
+    line-height: 1.9;
+    letter-spacing: 0.01em;
+    color: #35281a;
+    margin-bottom: 1.2em;
+    text-align: justify;
+    -webkit-font-smoothing: antialiased;
+}
+.show-story .btn-text {
+    font-family: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    color: inherit;
+    padding: 1px 2px;
+    border-radius: 4px;
+    transition: background-color 0.15s, color 0.15s;
+}
+.show-story .btn-text:hover {
+    background-color: rgba(180, 120, 40, 0.18);
+    color: #2b2116;
+}
+</style>
 {% endblock %}
 {% block content %}
 
