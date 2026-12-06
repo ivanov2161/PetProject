@@ -13,24 +13,64 @@ $(document).ready(function () {
         localStorage.setItem("my_app_name_here-quote-scroll", $(window).scrollTop());
     });
 
-    setTimeout(function () {
-        $("#word-status-toast").fadeOut(400);
-    }, 3000);
+    let toastTimer = null;
+
+    function showToast(message, type) {
+        const colors = {
+            success: "#7bad45",
+            info: "#3b82f6",
+            warning: "#d97706",
+            error: "#dc2626"
+        };
+        const $toast = $("#word-status-toast");
+        $toast.stop(true, true)
+            .css("background", colors[type] || colors.info)
+            .text(message)
+            .fadeIn(150);
+
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+            $toast.fadeOut(400);
+        }, 3500);
+    }
+
+    if ($("#word-status-toast").data("initial")) {
+        toastTimer = setTimeout(function () {
+            $("#word-status-toast").fadeOut(400);
+        }, 3500);
+    }
+
+    $(".btn-text").on("contextmenu", function (e) {
+        e.preventDefault();
+        const word = $(this).val();
+        const csrfToken = $("input[name='csrfmiddlewaretoken']").first().val();
+        showToast("Translating...", "info");
+
+        $.post("{% url 'preview_word_translate' story_id %}", {
+            word: word,
+            csrfmiddlewaretoken: csrfToken
+        }).done(function (data) {
+            showToast(data.word + " — " + data.translation, "info");
+        }).fail(function (xhr) {
+            const msg = (xhr.responseJSON && xhr.responseJSON.message) || "Translation error. Please try again.";
+            showToast(msg, "error");
+        });
+    });
 });
 </script>
 {% endblock %}
 {% block content %}
 
+<div id="word-status-toast"
+     data-initial="{% if status %}1{% endif %}"
+     style="{% if not status %}display: none;{% endif %} position: fixed; top: 20px; right: 20px; z-index: 9999; max-width: 360px; color: #fff; padding: 12px 18px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); font-weight: 500; background: {% if status_type == 'error' %}#dc2626{% elif status_type == 'warning' %}#d97706{% elif status_type == 'info' %}#3b82f6{% else %}#7bad45{% endif %};">
+    {{ status }}
+</div>
+
 <div class="container">
     <div class="story-reader-card">
         <h1>{{ name_story }}</h1>
-        <p>Click on any word to add it to your learning list</p>
-
-        {% if status %}
-        <div id="word-status-toast" style="background: #7bad45; color: #fff; padding: 10px 16px; border-radius: 6px; margin-bottom: 12px; font-weight: 500;">
-            {{ status }}
-        </div>
-        {% endif %}
+        <p>Left-click to add a word to your learning list; right-click to preview translation.</p>
 
         <form method="post">
             {% csrf_token %}

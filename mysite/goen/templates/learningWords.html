@@ -6,9 +6,8 @@
     <div class="learning-wrapper">
         {% if last_result %}
         <div class="learning-banner learning-banner--success" role="status">
-            <span class="learning-banner__badge">✓ {{ last_result.compliment }}</span>
             <span class="learning-banner__detail">
-                <strong>{{ last_result.word_original }}</strong> — {{ last_result.word_translate }}
+                ✓ <strong>{{ last_result.word_original }}</strong> — {{ last_result.word_translate }}
                 {% if last_result.is_learned %}
                     <span class="learning-pill learning-pill--learned">Learned!</span>
                 {% else %}
@@ -30,6 +29,9 @@
             </div>
 
             <div class="learning-prompt">
+                {% if word.word_image %}
+                <img src="{{ word.word_image.url }}" alt="{{ word.word_original }}" class="learning-word-image">
+                {% endif %}
                 <h1 class="learning-word">{{ word.word_translate }}</h1>
                 {% if dict_vars.masked_description and dict_vars.masked_description != 'No sentence' %}
                 <p class="learning-sentence">{{ dict_vars.masked_description }}</p>
@@ -39,8 +41,25 @@
             <form class="learning-form" method="post" autocomplete="off">
                 {% csrf_token %}
                 <input type="hidden" name="word_learned_id" value="{{ word_learned.pk }}">
+                <input type="hidden" name="answer" id="id_answer" value="">
                 <div class="learning-input-row">
-                    {{ answerForm.answer }}
+                    <div class="letter-boxes-wrapper" id="letter-boxes-wrapper">
+                        <input
+                            type="text"
+                            id="letter-capture"
+                            class="letter-capture-input"
+                            maxlength="{{ word.word_original|length }}"
+                            autocomplete="off"
+                            autocapitalize="none"
+                            spellcheck="false"
+                            autofocus
+                        >
+                        <div class="letter-boxes" id="letter-boxes" data-length="{{ word.word_original|length }}">
+                            {% for ch in word.word_original %}
+                            <div class="letter-box" data-index="{{ forloop.counter0 }}"></div>
+                            {% endfor %}
+                        </div>
+                    </div>
                     <button class="learning-submit" type="submit">Check ↵</button>
                 </div>
             </form>
@@ -137,11 +156,27 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
+    function speakWord(word) {
+        if (!isSoundEnabled() || !word || !('speechSynthesis' in window)) return;
+        try {
+            window.speechSynthesis.cancel();
+            var utterance = new SpeechSynthesisUtterance(word);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.95;
+            window.speechSynthesis.speak(utterance);
+        } catch (e) {
+            // Ignore speech synthesis errors
+        }
+    }
+
     {% if last_result %}
     playTone([
         { freq: 523.25, delay: 0.0, dur: 0.16, vol: 0.11, type: 'sine' },
         { freq: 659.25, delay: 0.09, dur: 0.24, vol: 0.12, type: 'sine' }
     ]);
+    setTimeout(function () {
+        speakWord("{{ last_result.word_original|escapejs }}");
+    }, 220);
     {% elif dict_vars.status == 'wrong' %}
     playTone([
         { freq: 240.0, delay: 0.0, dur: 0.14, vol: 0.09, type: 'triangle' },
@@ -149,31 +184,124 @@ document.addEventListener('DOMContentLoaded', function () {
     ]);
     {% endif %}
 
-    if (!input) {
-        return;
+    var captureInput = document.getElementById('letter-capture');
+    var hiddenAnswer = document.getElementById('id_answer');
+    var boxesWrapper = document.getElementById('letter-boxes-wrapper');
+    var boxes = document.querySelectorAll('#letter-boxes .letter-box');
+
+    function syncLetterBoxes() {
+        if (!captureInput || !hiddenAnswer) {
+            return;
+        }
+        var val = captureInput.value;
+        hiddenAnswer.value = val;
+        boxes.forEach(function (box, idx) {
+            var ch = val[idx] || '';
+            box.textContent = ch;
+            box.classList.toggle('is-filled', ch !== '');
+            box.classList.toggle('is-active', idx === Math.min(val.length, boxes.length - 1));
+        });
     }
 
-    input.focus();
-    input.select();
+    if (captureInput) {
+        captureInput.focus();
+        syncLetterBoxes();
 
-    var lastEmptyEnterTime = 0;
-    input.addEventListener('keydown', function (event) {
-        if (event.key !== 'Enter') {
-            return;
-        }
-        if (input.value.trim() !== '') {
-            return;
+        captureInput.addEventListener('input', syncLetterBoxes);
+        if (boxesWrapper) {
+            boxesWrapper.addEventListener('click', function () {
+                captureInput.focus();
+            });
         }
 
-        event.preventDefault();
-        var now = Date.now();
-        if (now - lastEmptyEnterTime <= 450 && hintForm) {
-            lastEmptyEnterTime = 0;
-            hintForm.submit();
-        } else {
-            lastEmptyEnterTime = now;
-        }
-    });
+        var lastEmptyEnterTime = 0;
+        captureInput.addEventListener('keydown', function (event) {
+            if (event.key !== 'Enter') {
+                return;
+            }
+            if (captureInput.value.trim() !== '') {
+                return;
+            }
+
+            event.preventDefault();
+            var now = Date.now();
+            if (now - lastEmptyEnterTime <= 450 && hintForm) {
+                lastEmptyEnterTime = 0;
+                hintForm.submit();
+            } else {
+                lastEmptyEnterTime = now;
+            }
+        });
+    }
 });
 </script>
+<style>
+.learning-word-image {
+    display: block;
+    margin: 0 auto 14px;
+    max-width: 200px;
+    max-height: 160px;
+    border-radius: 10px;
+    object-fit: cover;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+.learning-banner--success {
+    justify-content: center;
+    text-align: center;
+}
+.learning-banner__detail {
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+.learning-banner__detail strong {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: #ffffff;
+}
+.learning-input-row {
+    justify-content: center;
+    flex-wrap: wrap;
+}
+.letter-boxes-wrapper {
+    position: relative;
+    flex: 0 1 auto;
+    cursor: text;
+}
+.letter-capture-input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+    width: 1px;
+    height: 1px;
+}
+.letter-boxes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+}
+.letter-box {
+    width: 40px;
+    height: 48px;
+    border: 2px solid #4b5563;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    font-weight: 700;
+    text-transform: lowercase;
+    color: #f9fafb;
+    background: rgba(255, 255, 255, 0.04);
+    transition: border-color 0.15s, background-color 0.15s;
+}
+.letter-box.is-filled {
+    border-color: #7bad45;
+    background: rgba(123, 173, 69, 0.12);
+}
+.letter-box.is-active {
+    border-color: #60a5fa;
+}
+</style>
 {% endblock %}

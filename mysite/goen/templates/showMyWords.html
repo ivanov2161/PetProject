@@ -14,6 +14,7 @@
                     <th class="table-home-th">Translate</th>
                     <th class="table-home-th">Next learn date</th>
                     <th class="table-home-th">Progress</th>
+                    <th class="table-home-th">Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -27,14 +28,36 @@
                             <div class="progress-value" style="width: {{ item.progress|multiply:14.2857142 }}%;"></div>
                         </div>
                     </td>
+                    <td class="table-home-td">
+                        <form method="post" style="display: inline-flex; gap: 6px;">
+                            {% csrf_token %}
+                            <button type="submit" name="reset" value="{{ item.pk }}" class="btn-action btn-reset" style="padding: 4px 10px; border-radius: 6px; border: 1px solid #4b5563; background: transparent; color: #e5e7eb; cursor: pointer;">Reset</button>
+                            <button type="submit" name="delete" value="{{ item.pk }}" class="btn-action btn-delete" style="padding: 4px 10px; border-radius: 6px; border: 1px solid #dc2626; background: transparent; color: #f87171; cursor: pointer;">Remove</button>
+                        </form>
+                    </td>
                 </tr>
                 {% empty %}
                 <tr>
-                    <td class="table-home-td" colspan="4">You haven't added any words yet.</td>
+                    <td class="table-home-td" colspan="5">You haven't added any words yet.</td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
 </div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var savedScroll = sessionStorage.getItem('showMyWordsScroll');
+    if (savedScroll !== null) {
+        window.scrollTo(0, parseInt(savedScroll, 10));
+        sessionStorage.removeItem('showMyWordsScroll');
+    }
+
+    document.querySelectorAll('.table-home form').forEach(function (form) {
+        form.addEventListener('submit', function () {
+            sessionStorage.setItem('showMyWordsScroll', window.scrollY);
+        });
+    });
+});
+</script>
 {% endblock %}

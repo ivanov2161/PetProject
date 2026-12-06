@@ -23,6 +23,7 @@ class Word(models.Model):
     word_original = models.CharField(max_length=128)
     word_translate = models.CharField(max_length=128)
     word_description = models.TextField()
+    word_image = models.ImageField(upload_to='words/', blank=True, null=True)
     story = models.ForeignKey(Story, on_delete=models.CASCADE)
 
     def __str__(self):

@@ -1,10 +1,14 @@
 from datetime import datetime, timedelta
+import json
 import logging
 import re
 from random import choice
+from urllib.parse import quote_plus
+from urllib.request import Request, urlopen
 
 from django.conf import settings
 from django.contrib.auth.models import User
+from django.core.files.base import ContentFile
 from django.db.models import QuerySet
 from goen.models import Word, WordLearned, Story
 
@@ -54,25 +58,98 @@ def _translate_word(word: str, sentence: str) -> str:
     return (response.text or '').strip().strip('"\'').lower()
 
 
-def add_word_to_learn(word: str, story: Story, user: User) -> None:
-    """Adds word from story to learn """
+def _search_pixabay(query: str, api_key: str):
+    """Search Pixabay for a query and return ContentFile of the first photo, or None."""
+    url = f'https://pixabay.com/api/?key={api_key}&q={quote_plus(query)}&image_type=photo&per_page=3&safesearch=true'
+    req = Request(url, headers={'User-Agent': 'GoEn/1.0'})
+    with urlopen(req, timeout=8) as resp:
+        data = json.loads(resp.read().decode('utf-8'))
+
+    hits = data.get('hits') or []
+    if not hits:
+        return None
+
+    photo_url = hits[0].get('webformatURL') or hits[0].get('previewURL')
+    if not photo_url:
+        return None
+
+    img_req = Request(photo_url, headers={'User-Agent': 'GoEn/1.0'})
+    with urlopen(img_req, timeout=10) as img_resp:
+        return ContentFile(img_resp.read())
+
+
+def _generate_word_image(word: str, sentence: str):
+    """Fetch a stock photo for a word via Pixabay API, using Gemini visual keywords for context."""
+    api_key = getattr(settings, 'PIXABAY_API_KEY', '')
+    if not api_key:
+        return None
+
+    try:
+        gemini_key = getattr(settings, 'GEMINI_API_KEY', '')
+        if gemini_key:
+            from google import genai
+
+            client = genai.Client(api_key=gemini_key)
+            context_part = f' in the context of: "{sentence}"' if sentence else ''
+            prompt = (
+                f'Give 1 or 2 concrete visual English nouns for a stock photo search that best represent '
+                f'the word "{word}"{context_part}. Return only the search words in lowercase, no punctuation.'
+            )
+            response = client.models.generate_content(
+                model=getattr(settings, 'GEMINI_MODEL', 'gemini-3.5-flash-lite'),
+                contents=prompt,
+            )
+            visual_query = (response.text or '').strip().strip('"\'.')
+            if visual_query:
+                image_file = _search_pixabay(visual_query, api_key)
+                if image_file is not None:
+                    return image_file
+
+        return _search_pixabay(word, api_key)
+    except Exception:
+        logger.warning('Pixabay image fetch failed for "%s"', word, exc_info=True)
+
+    return None
+
+
+def preview_word_translation(word: str, story: Story) -> tuple[str, str]:
+    """Return (cleaned_word, translation) for a word in a story without saving it to learning list."""
+    cleaned = _delete_symbols(word)
+    if not cleaned:
+        return '', ''
+
+    word_obj = Word.objects.filter(word_original=cleaned, story=story).first()
+    if word_obj is not None:
+        return cleaned, word_obj.word_translate
+
+    sentence = _get_sentence_by_word(story.whole_text, cleaned)
+    return cleaned, _translate_word(cleaned, sentence)
+
+
+def add_word_to_learn(word: str, story: Story, user: User) -> str:
+    """Adds word from story to learn and returns status: 'added', 'already_exists', or 'invalid'."""
 
     word = _delete_symbols(word)
     if not word:
-        return
+        return 'invalid'
 
-    if not WordLearned.objects.filter(learn_person=user,
-                                      learn_word__word_original=word).exists():
-        word_obj = Word.objects.filter(word_original=word, story=story).first()
-        if word_obj is None:
-            sentence = _get_sentence_by_word(story.whole_text, word)
-            word_obj = Word.objects.create(
-                word_original=word,
-                word_translate=_translate_word(word, sentence),
-                word_description=sentence,
-                story=story,
-            )
-        WordLearned.objects.create(learn_person=user, learn_word=word_obj)
+    if WordLearned.objects.filter(learn_person=user, learn_word__word_original=word).exists():
+        return 'already_exists'
+
+    word_obj = Word.objects.filter(word_original=word, story=story).first()
+    if word_obj is None:
+        sentence = _get_sentence_by_word(story.whole_text, word)
+        word_obj = Word.objects.create(
+            word_original=word,
+            word_translate=_translate_word(word, sentence),
+            word_description=sentence,
+            story=story,
+        )
+        image_file = _generate_word_image(word, sentence)
+        if image_file is not None:
+            word_obj.word_image.save(f'{word}.png', image_file, save=True)
+    WordLearned.objects.create(learn_person=user, learn_word=word_obj)
+    return 'added'
 
 
 def get_words_to_learn(user: User) -> QuerySet:

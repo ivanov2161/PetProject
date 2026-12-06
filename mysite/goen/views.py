@@ -1,8 +1,10 @@
+from datetime import date
+
 from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.contrib.auth.views import LoginView
-from django.http import HttpResponseForbidden
+from django.http import HttpResponseForbidden, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 from django.views.generic import CreateView
@@ -16,6 +18,7 @@ from .services import (
     get_ranking_list,
     get_words_to_learn,
     mask_word_in_sentence,
+    preview_word_translation,
     right_answer,
     see_translate,
     wrong_answer,
@@ -159,12 +162,28 @@ def list_of_stories(request):
 def show_story_and_words(request, story):
     story_obj = get_object_or_404(Story, pk=story)
     status = ''
+    status_type = ''
 
     if request.method == 'POST':
         if request.POST.get('add'):
             raw_word = request.POST.get('add').lower()
-            add_word_to_learn(raw_word, story_obj, request.user)
-            status = f'Word "{raw_word}" added to your learning list!'
+            try:
+                result = add_word_to_learn(raw_word, story_obj, request.user)
+            except Exception:
+                result = 'error'
+
+            if result == 'added':
+                status = f'Word "{raw_word}" added to your learning list!'
+                status_type = 'success'
+            elif result == 'already_exists':
+                status = f'Word "{raw_word}" is already in your learning list.'
+                status_type = 'info'
+            elif result == 'invalid':
+                status = 'Could not recognize a valid word.'
+                status_type = 'warning'
+            else:
+                status = 'Translation error. Please check your Gemini API key or try again.'
+                status_type = 'error'
         elif request.POST.get('delete'):
             WordLearned.objects.filter(
                 pk=request.POST.get('delete'),
@@ -176,13 +195,50 @@ def show_story_and_words(request, story):
         learn_word__story=story_obj,
     ).order_by('pk')
 
-    return render(request, 'showStory.html', {'words': words, 'name_story': story_obj.name,
-                                              'story': story_obj.whole_text.split('\n'), 'status': status})
+    return render(request, 'showStory.html', {
+        'words': words,
+        'story_id': story_obj.pk,
+        'name_story': story_obj.name,
+        'story': story_obj.whole_text.split('\n'),
+        'status': status,
+        'status_type': status_type,
+    })
+
+
+@login_required
+def preview_word_translate(request, story):
+    if request.method != 'POST':
+        return JsonResponse({'error': 'Method not allowed'}, status=405)
+
+    story_obj = get_object_or_404(Story, pk=story)
+    raw_word = (request.POST.get('word') or '').lower()
+    try:
+        cleaned, translation = preview_word_translation(raw_word, story_obj)
+    except Exception:
+        return JsonResponse({'status': 'error', 'message': 'Translation error. Please check your Gemini API key or try again.'}, status=502)
+
+    if not cleaned:
+        return JsonResponse({'status': 'invalid', 'message': 'Could not recognize a valid word.'}, status=400)
+
+    return JsonResponse({'status': 'ok', 'word': cleaned, 'translation': translation})
 
 
 @login_required
 def show_my_words(request):
-    words = WordLearned.objects.filter(learn_person=request.user)
+    if request.method == 'POST':
+        if request.POST.get('delete'):
+            WordLearned.objects.filter(
+                pk=request.POST.get('delete'),
+                learn_person=request.user,
+            ).delete()
+        elif request.POST.get('reset'):
+            WordLearned.objects.filter(
+                pk=request.POST.get('reset'),
+                learn_person=request.user,
+            ).update(progress=0, is_learned=False, next_day_learn=date.today())
+        return redirect(request.path)
+
+    words = WordLearned.objects.filter(learn_person=request.user).select_related('learn_word').order_by('pk')
     return render(request, 'showMyWords.html', {'words': words})
 
 

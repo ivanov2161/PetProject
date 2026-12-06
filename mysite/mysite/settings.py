@@ -40,6 +40,9 @@ ALLOWED_HOSTS = [
 
 GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '')
 GEMINI_MODEL = os.environ.get('GEMINI_MODEL', 'gemini-3.5-flash-lite')
+GEMINI_IMAGE_MODEL = os.environ.get('GEMINI_IMAGE_MODEL', 'gemini-3.1-flash-lite-image')
+PEXELS_API_KEY = os.environ.get('PEXELS_API_KEY', '')
+PIXABAY_API_KEY = os.environ.get('PIXABAY_API_KEY', '')
 
 # Application definition
 

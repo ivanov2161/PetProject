@@ -1,7 +1,7 @@
 from django.conf.urls.static import static
 from django.urls import path
 from goen.views import home, LoginUser, RegisterUser, logout_user, about, learning_words, upload_story, \
-    list_of_stories, show_story_and_words, show_my_words
+    list_of_stories, show_story_and_words, show_my_words, preview_word_translate
 from mysite import settings
 
 urlpatterns = [
@@ -14,6 +14,7 @@ urlpatterns = [
     path('uploadStory/', upload_story),
     path('listOfStories/', list_of_stories),
     path('showStory/<int:story>', show_story_and_words, name='add_word'),
+    path('showStory/<int:story>/preview/', preview_word_translate, name='preview_word_translate'),
     path('showMyWords/', show_my_words),
 ]
 
