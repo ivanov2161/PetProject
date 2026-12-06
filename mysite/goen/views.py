@@ -16,6 +16,7 @@ from .services import (
     _generate_word_image,
     add_word_to_learn,
     check_exist_words_to_learn,
+    generate_story_cover,
     get_ranking_list,
     get_words_to_learn,
     mask_word_in_sentence,
@@ -261,7 +262,9 @@ def upload_story(request):
     if request.method == 'POST':
         form = UploadStory(request.POST, request.FILES)
         if form.is_valid():
-            form.save()
+            story = form.save()
+            if not story.cover:
+                generate_story_cover(story)
             return redirect('/')
     else:
         form = UploadStory()

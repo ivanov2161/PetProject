@@ -79,6 +79,44 @@ def _search_pixabay(query: str, api_key: str):
         return ContentFile(img_resp.read())
 
 
+def generate_story_cover(story: Story) -> None:
+    """Analyze story text with Gemini and fetch a matching cover photo from Pixabay."""
+    pixabay_key = getattr(settings, 'PIXABAY_API_KEY', '')
+    if not pixabay_key:
+        return
+
+    try:
+        query = story.name
+        gemini_key = getattr(settings, 'GEMINI_API_KEY', '')
+        if gemini_key:
+            from google import genai
+
+            client = genai.Client(api_key=gemini_key)
+            excerpt = (story.whole_text or '')[:1500]
+            prompt = (
+                f'Analyze this story title and excerpt and give 2 or 3 concrete visual English keywords '
+                f'for a stock photo cover (for example: "kyoto japan train").\n'
+                f'Title: "{story.name}"\n'
+                f'Excerpt: "{excerpt}"\n'
+                'Return only the search keywords in lowercase, no punctuation.'
+            )
+            response = client.models.generate_content(
+                model=getattr(settings, 'GEMINI_MODEL', 'gemini-3.5-flash-lite'),
+                contents=prompt,
+            )
+            visual_query = (response.text or '').strip().strip('"\'.')
+            if visual_query:
+                query = visual_query
+
+        image_file = _search_pixabay(query, pixabay_key)
+        if image_file is None and query != story.name:
+            image_file = _search_pixabay(story.name, pixabay_key)
+        if image_file is not None:
+            story.cover.save(f'story_{story.pk}.jpg', image_file, save=True)
+    except Exception:
+        logger.warning('Story cover generation failed for "%s"', story.name, exc_info=True)
+
+
 def _generate_word_image(word: str, sentence: str):
     """Fetch a stock photo for a word via Pixabay API, using Gemini visual keywords for context."""
     api_key = getattr(settings, 'PIXABAY_API_KEY', '')
