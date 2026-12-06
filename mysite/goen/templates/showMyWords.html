@@ -6,10 +6,19 @@
 <div class="container">
     <h1 class="center-text">MY WORDS</h1>
 
-    <div class="table-wrapper">
+    <div class="my-words-toolbar">
+        <label class="images-toggle">
+            <input type="checkbox" id="toggle-images">
+            <span class="images-toggle__slider"></span>
+            <span class="images-toggle__label">Show images</span>
+        </label>
+    </div>
+
+    <div class="table-wrapper" id="my-words-table">
         <table class="table-home">
             <thead>
                 <tr class="table-home-tr">
+                    <th class="table-home-th image-col">Image</th>
                     <th class="table-home-th">Word</th>
                     <th class="table-home-th">Translate</th>
                     <th class="table-home-th">Next learn date</th>
@@ -20,6 +29,13 @@
             <tbody>
                 {% for item in words %}
                 <tr>
+                    <td class="table-home-td image-col">
+                        {% if item.learn_word.word_image %}
+                        <img src="{{ item.learn_word.word_image.url }}" alt="{{ item.learn_word.word_original }}" class="my-word-thumb">
+                        {% else %}
+                        <span class="no-image-badge">—</span>
+                        {% endif %}
+                    </td>
                     <td class="table-home-td">{{ item.learn_word.word_original }}</td>
                     <td class="table-home-td">{{ item.learn_word.word_translate }}</td>
                     <td class="table-home-td">{{ item.next_day_learn }}</td>
@@ -38,11 +54,39 @@
                 </tr>
                 {% empty %}
                 <tr>
-                    <td class="table-home-td" colspan="5">You haven't added any words yet.</td>
+                    <td class="table-home-td" colspan="6">You haven't added any words yet.</td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
+    </div>
+
+    <div class="my-words-grid" id="my-words-grid" style="display: none;">
+        {% for item in words %}
+        <div class="word-card">
+            {% if item.learn_word.word_image %}
+            <img src="{{ item.learn_word.word_image.url }}" alt="{{ item.learn_word.word_original }}" class="word-card__img">
+            {% else %}
+            <div class="word-card__placeholder">No image</div>
+            {% endif %}
+            <div class="word-card__body">
+                <div class="word-card__title">{{ item.learn_word.word_original }}</div>
+                <div class="word-card__translate">{{ item.learn_word.word_translate }}</div>
+                <div class="word-card__meta">Next: {{ item.next_day_learn }}</div>
+                <div class="progress-bar" style="margin: 10px 0;">
+                    <div class="progress-value" style="width: {{ item.progress|multiply:14.2857142 }}%;"></div>
+                </div>
+                <form method="post" class="word-card__actions">
+                    {% csrf_token %}
+                    <button type="submit" name="refresh_image" value="{{ item.pk }}" class="btn-action" style="padding: 6px 10px; border-radius: 6px; border: 1px solid #3b82f6; background: transparent; color: #60a5fa; cursor: pointer;">↻ Image</button>
+                    <button type="submit" name="reset" value="{{ item.pk }}" class="btn-action btn-reset" style="padding: 6px 12px; border-radius: 6px; border: 1px solid #4b5563; background: transparent; color: #e5e7eb; cursor: pointer;">Reset</button>
+                    <button type="submit" name="delete" value="{{ item.pk }}" class="btn-action btn-delete" style="padding: 6px 12px; border-radius: 6px; border: 1px solid #dc2626; background: transparent; color: #f87171; cursor: pointer;">Remove</button>
+                </form>
+            </div>
+        </div>
+        {% empty %}
+        <p style="text-align: center; color: #9ca3af;">You haven't added any words yet.</p>
+        {% endfor %}
     </div>
 </div>
 <script>
@@ -53,11 +97,137 @@ document.addEventListener('DOMContentLoaded', function () {
         sessionStorage.removeItem('showMyWordsScroll');
     }
 
-    document.querySelectorAll('.table-home form').forEach(function (form) {
+    document.querySelectorAll('#my-words-table form, #my-words-grid form').forEach(function (form) {
         form.addEventListener('submit', function () {
             sessionStorage.setItem('showMyWordsScroll', window.scrollY);
         });
     });
+
+    var toggle = document.getElementById('toggle-images');
+    var tableView = document.getElementById('my-words-table');
+    var gridView = document.getElementById('my-words-grid');
+
+    function applyImagesVisibility(show) {
+        if (tableView) {
+            tableView.style.display = show ? 'none' : 'block';
+        }
+        if (gridView) {
+            gridView.style.display = show ? 'grid' : 'none';
+        }
+    }
+
+    if (toggle) {
+        var savedPref = localStorage.getItem('showMyWordsImages');
+        var savedShow = savedPref === null ? true : savedPref === '1';
+        toggle.checked = savedShow;
+        applyImagesVisibility(savedShow);
+
+        toggle.addEventListener('change', function () {
+            localStorage.setItem('showMyWordsImages', toggle.checked ? '1' : '0');
+            applyImagesVisibility(toggle.checked);
+        });
+    }
 });
 </script>
+<style>
+.my-words-toolbar {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 16px;
+}
+.images-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    user-select: none;
+    color: #e5e7eb;
+    font-weight: 500;
+}
+.images-toggle input {
+    display: none;
+}
+.images-toggle__slider {
+    position: relative;
+    width: 44px;
+    height: 24px;
+    background: #374151;
+    border-radius: 999px;
+    transition: background 0.2s;
+}
+.images-toggle__slider::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    background: #fff;
+    border-radius: 50%;
+    transition: transform 0.2s;
+}
+.images-toggle input:checked + .images-toggle__slider {
+    background: #7bad45;
+}
+.images-toggle input:checked + .images-toggle__slider::after {
+    transform: translateX(20px);
+}
+.image-col {
+    display: none;
+    text-align: center;
+}
+.my-words-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 20px;
+}
+.word-card {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid #374151;
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+}
+.word-card__img {
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+    display: block;
+}
+.word-card__placeholder {
+    width: 100%;
+    height: 190px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.03);
+    color: #6b7280;
+    font-size: 0.9rem;
+}
+.word-card__body {
+    padding: 14px 16px;
+}
+.word-card__title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #f9fafb;
+}
+.word-card__translate {
+    font-size: 1rem;
+    color: #9ca3af;
+    margin-top: 2px;
+}
+.word-card__meta {
+    font-size: 0.8rem;
+    color: #6b7280;
+    margin-top: 8px;
+}
+.word-card__actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+}
+</style>
 {% endblock %}

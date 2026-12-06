@@ -54,7 +54,7 @@
                             spellcheck="false"
                             autofocus
                         >
-                        <div class="letter-boxes" id="letter-boxes" data-length="{{ word.word_original|length }}">
+                        <div class="letter-boxes" id="letter-boxes" data-length="{{ word.word_original|length }}" data-target="{{ word.word_original|lower|escapejs }}">
                             {% for ch in word.word_original %}
                             <div class="letter-box" data-index="{{ forloop.counter0 }}"></div>
                             {% endfor %}
@@ -187,6 +187,8 @@ document.addEventListener('DOMContentLoaded', function () {
     var captureInput = document.getElementById('letter-capture');
     var hiddenAnswer = document.getElementById('id_answer');
     var boxesWrapper = document.getElementById('letter-boxes-wrapper');
+    var boxesContainer = document.getElementById('letter-boxes');
+    var targetWord = boxesContainer ? (boxesContainer.dataset.target || '') : '';
     var boxes = document.querySelectorAll('#letter-boxes .letter-box');
 
     function syncLetterBoxes() {
@@ -197,8 +199,12 @@ document.addEventListener('DOMContentLoaded', function () {
         hiddenAnswer.value = val;
         boxes.forEach(function (box, idx) {
             var ch = val[idx] || '';
+            var isFilled = ch !== '';
+            var isCorrect = isFilled && ch.toLowerCase() === (targetWord[idx] || '').toLowerCase();
+            var isWrong = isFilled && !isCorrect;
             box.textContent = ch;
-            box.classList.toggle('is-filled', ch !== '');
+            box.classList.toggle('is-correct', isCorrect);
+            box.classList.toggle('is-wrong', isWrong);
             box.classList.toggle('is-active', idx === Math.min(val.length, boxes.length - 1));
         });
     }
@@ -296,9 +302,14 @@ document.addEventListener('DOMContentLoaded', function () {
     background: rgba(255, 255, 255, 0.04);
     transition: border-color 0.15s, background-color 0.15s;
 }
-.letter-box.is-filled {
+.letter-box.is-correct {
     border-color: #7bad45;
     background: rgba(123, 173, 69, 0.12);
+}
+.letter-box.is-wrong {
+    border-color: #dc2626;
+    background: rgba(220, 38, 38, 0.16);
+    color: #fca5a5;
 }
 .letter-box.is-active {
     border-color: #60a5fa;

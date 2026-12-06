@@ -59,8 +59,8 @@ def _translate_word(word: str, sentence: str) -> str:
 
 
 def _search_pixabay(query: str, api_key: str):
-    """Search Pixabay for a query and return ContentFile of the first photo, or None."""
-    url = f'https://pixabay.com/api/?key={api_key}&q={quote_plus(query)}&image_type=photo&per_page=3&safesearch=true'
+    """Search Pixabay for a query and return ContentFile of a random matching photo, or None."""
+    url = f'https://pixabay.com/api/?key={api_key}&q={quote_plus(query)}&image_type=photo&per_page=10&safesearch=true'
     req = Request(url, headers={'User-Agent': 'GoEn/1.0'})
     with urlopen(req, timeout=8) as resp:
         data = json.loads(resp.read().decode('utf-8'))
@@ -69,7 +69,8 @@ def _search_pixabay(query: str, api_key: str):
     if not hits:
         return None
 
-    photo_url = hits[0].get('webformatURL') or hits[0].get('previewURL')
+    picked = choice(hits)
+    photo_url = picked.get('webformatURL') or picked.get('previewURL')
     if not photo_url:
         return None
 

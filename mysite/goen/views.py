@@ -13,6 +13,7 @@ from .models import Story, WordLearned
 from .utils import DataMixin
 from .services import (
     LEARNED_REPEAT_THRESHOLD,
+    _generate_word_image,
     add_word_to_learn,
     check_exist_words_to_learn,
     get_ranking_list,
@@ -236,6 +237,16 @@ def show_my_words(request):
                 pk=request.POST.get('reset'),
                 learn_person=request.user,
             ).update(progress=0, is_learned=False, next_day_learn=date.today())
+        elif request.POST.get('refresh_image'):
+            word_learned = WordLearned.objects.filter(
+                pk=request.POST.get('refresh_image'),
+                learn_person=request.user,
+            ).select_related('learn_word').first()
+            if word_learned is not None:
+                word_obj = word_learned.learn_word
+                image_file = _generate_word_image(word_obj.word_original, word_obj.word_description)
+                if image_file is not None:
+                    word_obj.word_image.save(f'{word_obj.word_original}.jpg', image_file, save=True)
         return redirect(request.path)
 
     words = WordLearned.objects.filter(learn_person=request.user).select_related('learn_word').order_by('pk')
