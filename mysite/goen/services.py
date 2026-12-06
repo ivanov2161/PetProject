@@ -1,10 +1,14 @@
 from datetime import datetime, timedelta
+import logging
+import re
+from random import choice
+
+from django.conf import settings
 from django.contrib.auth.models import User
 from django.db.models import QuerySet
-from googletrans import Translator
 from goen.models import Word, WordLearned, Story
-from random import choice
-import re
+
+logger = logging.getLogger(__name__)
 
 LEARNED_REPEAT_THRESHOLD = 7
 
@@ -29,6 +33,27 @@ def get_ranking_list(users):
     return ranking_list
 
 
+def _translate_word(word: str, sentence: str) -> str:
+    """Translate word to Russian using sentence context via Gemini."""
+    api_key = getattr(settings, 'GEMINI_API_KEY', '')
+    if not api_key:
+        raise ValueError('GEMINI_API_KEY is not configured')
+
+    from google import genai
+
+    client = genai.Client(api_key=api_key)
+    context_part = f' in the context of this sentence:\n"{sentence}"' if sentence else ''
+    prompt = (
+        f'Translate the English word "{word}" into Russian{context_part}.\n'
+        'Return only the translated word or short phrase in lowercase, without quotes or explanations.'
+    )
+    response = client.models.generate_content(
+        model=getattr(settings, 'GEMINI_MODEL', 'gemini-3.5-flash-lite'),
+        contents=prompt,
+    )
+    return (response.text or '').strip().strip('"\'').lower()
+
+
 def add_word_to_learn(word: str, story: Story, user: User) -> None:
     """Adds word from story to learn """
 
@@ -40,11 +65,11 @@ def add_word_to_learn(word: str, story: Story, user: User) -> None:
                                       learn_word__word_original=word).exists():
         word_obj = Word.objects.filter(word_original=word, story=story).first()
         if word_obj is None:
-            translator = Translator()
+            sentence = _get_sentence_by_word(story.whole_text, word)
             word_obj = Word.objects.create(
                 word_original=word,
-                word_translate=translator.translate(word, dest='ru').text.lower(),
-                word_description=_get_sentence_by_word(story.whole_text, word),
+                word_translate=_translate_word(word, sentence),
+                word_description=sentence,
                 story=story,
             )
         WordLearned.objects.create(learn_person=user, learn_word=word_obj)

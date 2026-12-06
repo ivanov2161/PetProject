@@ -2,12 +2,13 @@ from datetime import datetime, timedelta
 from unittest.mock import MagicMock, patch
 
 from django.contrib.auth.models import User
-from django.test import TestCase
+from django.test import TestCase, override_settings
 
 from goen.models import Story, Word, WordLearned
 from goen.services import (
     _delete_symbols,
     _increase_word_count,
+    _translate_word,
     add_word_to_learn,
     check_exist_words_to_learn,
     get_ranking_list,
@@ -15,12 +16,6 @@ from goen.services import (
     right_answer,
     see_translate,
 )
-
-
-def _mock_translator(translated_text='перевод'):
-    translator = MagicMock()
-    translator.translate.return_value = MagicMock(text=translated_text)
-    return translator
 
 
 class AddWordToLearnTestCase(TestCase):
@@ -32,37 +27,50 @@ class AddWordToLearnTestCase(TestCase):
             cover='test_cover',
         )
 
-    @patch('goen.services.Translator')
-    def test_add_word_to_learn(self, mock_translator_cls):
-        mock_translator_cls.return_value = _mock_translator('тест')
+    @patch('goen.services._translate_word', return_value='тест')
+    def test_add_word_to_learn(self, mock_translate):
         add_word_to_learn('test_text1', self.test_story, self.test_user)
         word = Word.objects.get(word_original='test_text', story=self.test_story)
         result_word_learned = WordLearned.objects.get(learn_word=word, learn_person=self.test_user)
         self.assertEqual('test_text', result_word_learned.learn_word.word_original)
         self.assertEqual('тест', result_word_learned.learn_word.word_translate)
 
-    @patch('goen.services.Translator')
-    def test_add_empty_symbol_word_ignored(self, mock_translator_cls):
+    @patch('goen.services._translate_word')
+    def test_add_empty_symbol_word_ignored(self, mock_translate):
         add_word_to_learn('!!!123', self.test_story, self.test_user)
         self.assertEqual(0, Word.objects.count())
         self.assertEqual(0, WordLearned.objects.count())
-        mock_translator_cls.assert_not_called()
+        mock_translate.assert_not_called()
 
-    @patch('goen.services.Translator')
-    def test_reuse_existing_word_without_retranslating(self, mock_translator_cls):
-        mock_translator_cls.return_value = _mock_translator('тест')
+    @patch('goen.services._translate_word', return_value='тест')
+    def test_reuse_existing_word_without_retranslating(self, mock_translate):
         other_user = User.objects.create_user(username='OtherUser')
         add_word_to_learn('test_text', self.test_story, self.test_user)
         add_word_to_learn('test_text', self.test_story, other_user)
         self.assertEqual(1, Word.objects.count())
         self.assertEqual(2, WordLearned.objects.count())
-        self.assertEqual(1, mock_translator_cls.call_count)
+        self.assertEqual(1, mock_translate.call_count)
+
+    @override_settings(GEMINI_API_KEY='test-key', GEMINI_MODEL='gemini-2.5-flash')
+    @patch('google.genai.Client')
+    def test_translate_word_uses_gemini_with_context(self, mock_client_cls):
+        mock_client = MagicMock()
+        mock_client.models.generate_content.return_value = MagicMock(text=' Ночной ')
+        mock_client_cls.return_value = mock_client
+
+        result = _translate_word('overnight', 'They took an overnight train.')
+
+        self.assertEqual('ночной', result)
+
+    @override_settings(GEMINI_API_KEY='')
+    def test_translate_word_raises_without_api_key(self):
+        with self.assertRaises(ValueError):
+            _translate_word('overnight', 'They took an overnight train.')
 
 
 class GetWordsToLearnTestCase(TestCase):
-    @patch('goen.services.Translator')
-    def test_get_words_to_learn(self, mock_translator_cls):
-        mock_translator_cls.return_value = _mock_translator()
+    @patch('goen.services._translate_word', return_value='перевод')
+    def test_get_words_to_learn(self, mock_translate):
         test_user = User.objects.create_user(username='TestUser')
         test_story = Story.objects.create(
             name='test_book',
@@ -84,9 +92,8 @@ class CheckExistWordsToLearn(TestCase):
             cover='test_cover',
         )
 
-    @patch('goen.services.Translator')
-    def test_get_words_to_learn_true(self, mock_translator_cls):
-        mock_translator_cls.return_value = _mock_translator()
+    @patch('goen.services._translate_word', return_value='перевод')
+    def test_get_words_to_learn_true(self, mock_translate):
         add_word_to_learn('test_first', self.test_story, self.test_user)
         add_word_to_learn('test_second', self.test_story, self.test_user)
         result = check_exist_words_to_learn(self.test_user)
@@ -98,9 +105,8 @@ class CheckExistWordsToLearn(TestCase):
 
 
 class SeeTranslateTestCase(TestCase):
-    @patch('goen.services.Translator')
-    def setUp(self, mock_translator_cls):
-        mock_translator_cls.return_value = _mock_translator()
+    @patch('goen.services._translate_word', return_value='перевод')
+    def setUp(self, mock_translate):
         self.dict_vars = {'answer': '', 'progress': 0}
         self.right_result = {'answer': 'test_first', 'progress': 4}
         self.test_user = User.objects.create_user(username='TestUser')

@@ -158,10 +158,13 @@ def list_of_stories(request):
 @login_required
 def show_story_and_words(request, story):
     story_obj = get_object_or_404(Story, pk=story)
+    status = ''
 
     if request.method == 'POST':
         if request.POST.get('add'):
-            add_word_to_learn(request.POST.get('add').lower(), story_obj, request.user)
+            raw_word = request.POST.get('add').lower()
+            add_word_to_learn(raw_word, story_obj, request.user)
+            status = f'Word "{raw_word}" added to your learning list!'
         elif request.POST.get('delete'):
             WordLearned.objects.filter(
                 pk=request.POST.get('delete'),
@@ -172,7 +175,6 @@ def show_story_and_words(request, story):
         learn_person=request.user,
         learn_word__story=story_obj,
     ).order_by('pk')
-    status = ''
 
     return render(request, 'showStory.html', {'words': words, 'name_story': story_obj.name,
                                               'story': story_obj.whole_text.split('\n'), 'status': status})

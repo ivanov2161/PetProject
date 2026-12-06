@@ -12,6 +12,10 @@ $(document).ready(function () {
     $(window).on("scroll", function () {
         localStorage.setItem("my_app_name_here-quote-scroll", $(window).scrollTop());
     });
+
+    setTimeout(function () {
+        $("#word-status-toast").fadeOut(400);
+    }, 3000);
 });
 </script>
 {% endblock %}
@@ -21,6 +25,12 @@ $(document).ready(function () {
     <div class="story-reader-card">
         <h1>{{ name_story }}</h1>
         <p>Click on any word to add it to your learning list</p>
+
+        {% if status %}
+        <div id="word-status-toast" style="background: #7bad45; color: #fff; padding: 10px 16px; border-radius: 6px; margin-bottom: 12px; font-weight: 500;">
+            {{ status }}
+        </div>
+        {% endif %}
 
         <form method="post">
             {% csrf_token %}
