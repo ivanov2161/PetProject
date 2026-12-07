@@ -60,7 +60,6 @@
                             {% endfor %}
                         </div>
                     </div>
-                    <button class="learning-submit" type="submit">Check ↵</button>
                 </div>
             </form>
 
@@ -88,8 +87,8 @@
                         Show answer (-1 progress) · 2× Enter
                     </button>
                 </form>
-                <button class="learning-hint-btn" id="sound-toggle" type="button" aria-label="Toggle sound">
-                    🔊 Sound on
+                <button class="learning-hint-btn learning-sound-btn" id="sound-toggle" type="button" aria-label="Toggle sound" title="Toggle sound">
+                    🔊
                 </button>
             </div>
         </div>
@@ -120,7 +119,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function updateSoundButton() {
         if (!soundToggle) return;
-        soundToggle.textContent = isSoundEnabled() ? '🔊 Sound on' : '🔇 Muted';
+        soundToggle.textContent = isSoundEnabled() ? '🔊' : '🔇';
     }
 
     if (soundToggle) {

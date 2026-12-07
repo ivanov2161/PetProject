@@ -275,10 +275,22 @@ def _date_update(count: int) -> datetime.date:
 
 
 def mask_word_in_sentence(sentence: str, word: str) -> str:
-    """Mask all occurrences of word in sentence regardless of letter case."""
+    """Mask all occurrences of word in sentence with a styled blank span."""
     if not sentence or not word:
         return sentence
-    return re.sub(r'\b' + re.escape(word) + r'\b', '*' * len(word), sentence, flags=re.IGNORECASE)
+    from django.utils.html import escape
+    from django.utils.safestring import mark_safe
+
+    pattern = re.compile(r'\b' + re.escape(word) + r'\b|\*{2,}', flags=re.IGNORECASE)
+    parts = []
+    last_end = 0
+    for match in pattern.finditer(sentence):
+        parts.append(escape(sentence[last_end:match.start()]))
+        width_ch = max(len(match.group(0)), 2)
+        parts.append(f'<span class="masked-word" style="width: {width_ch}ch;" aria-hidden="true"></span>')
+        last_end = match.end()
+    parts.append(escape(sentence[last_end:]))
+    return mark_safe(''.join(parts))
 
 
 def _get_sentence_by_word(story: str, word: str) -> str:
