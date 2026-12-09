@@ -157,12 +157,23 @@ def preview_word_translation(word: str, story: Story) -> tuple[str, str]:
     if not cleaned:
         return '', ''
 
-    word_obj = Word.objects.filter(word_original=cleaned, story=story).first()
+    sentence = _get_sentence_by_word(story.whole_text, cleaned)
+    word_obj = Word.objects.filter(
+        word_original=cleaned,
+        story=story,
+        word_description=sentence,
+    ).first()
     if word_obj is not None:
         return cleaned, word_obj.word_translate
 
-    sentence = _get_sentence_by_word(story.whole_text, cleaned)
-    return cleaned, _translate_word(cleaned, sentence)
+    translation = _translate_word(cleaned, sentence)
+    Word.objects.create(
+        word_original=cleaned,
+        word_translate=translation,
+        word_description=sentence,
+        story=story,
+    )
+    return cleaned, translation
 
 
 def add_word_to_learn(word: str, story: Story, user: User) -> str:
@@ -172,12 +183,13 @@ def add_word_to_learn(word: str, story: Story, user: User) -> str:
     if not word:
         return 'invalid'
 
-    if WordLearned.objects.filter(learn_person=user, learn_word__word_original=word).exists():
-        return 'already_exists'
-
-    word_obj = Word.objects.filter(word_original=word, story=story).first()
+    sentence = _get_sentence_by_word(story.whole_text, word)
+    word_obj = Word.objects.filter(
+        word_original=word,
+        story=story,
+        word_description=sentence,
+    ).first()
     if word_obj is None:
-        sentence = _get_sentence_by_word(story.whole_text, word)
         word_obj = Word.objects.create(
             word_original=word,
             word_translate=_translate_word(word, sentence),
@@ -187,6 +199,10 @@ def add_word_to_learn(word: str, story: Story, user: User) -> str:
         image_file = _generate_word_image(word, sentence)
         if image_file is not None:
             word_obj.word_image.save(f'{word}.png', image_file, save=True)
+
+    if WordLearned.objects.filter(learn_person=user, learn_word=word_obj).exists():
+        return 'already_exists'
+
     WordLearned.objects.create(learn_person=user, learn_word=word_obj)
     return 'added'
 
