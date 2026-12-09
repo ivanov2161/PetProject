@@ -114,26 +114,27 @@ $(document).ready(function () {
     max-width: 720px;
     margin: 0 auto 28px;
     padding: 44px 52px;
-    background: #e8dcc2;
-    color: #35281a;
-    border: 1px solid #d4c4a1;
-    border-radius: 12px;
-    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.32);
+    background: var(--bg-card);
+    color: var(--text-main);
+    border: 1px solid var(--border-subtle);
+    border-radius: 20px;
+    box-shadow: var(--shadow-card);
+    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
 }
 .story-reader-card h1,
 .story-reader-card h2 {
-    font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
-    color: #21180f;
+    font-family: "Literata", Georgia, serif;
+    color: var(--text-main);
 }
 .story-reader-card > p {
-    color: #68553f;
+    color: var(--text-muted);
 }
 .show-story {
-    font-family: "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+    font-family: "Literata", Georgia, serif;
     font-size: 1.2rem;
     line-height: 1.9;
     letter-spacing: 0.01em;
-    color: #35281a;
+    color: var(--text-main);
     margin-bottom: 1.2em;
     text-align: justify;
     -webkit-font-smoothing: antialiased;
@@ -148,8 +149,8 @@ $(document).ready(function () {
     transition: background-color 0.15s, color 0.15s;
 }
 .show-story .btn-text:hover {
-    background-color: rgba(180, 120, 40, 0.18);
-    color: #2b2116;
+    background-color: var(--accent-soft);
+    color: var(--text-light);
 }
 .reading-marker {
     position: fixed;
@@ -160,8 +161,8 @@ $(document).ready(function () {
     pointer-events: none;
     display: flex;
     align-items: center;
-    color: #e8dcc2;
-    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
+    color: var(--accent);
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.2));
     opacity: 0.9;
 }
 @media (max-width: 840px) {
@@ -179,30 +180,31 @@ $(document).ready(function () {
     align-items: center;
     gap: 6px;
     padding: 8px 14px;
-    background: rgba(232, 220, 194, 0.92);
-    color: #35281a;
-    border: 1px solid #d4c4a1;
-    border-radius: 8px;
-    font-size: 0.95rem;
+    background: var(--bg-card);
+    color: var(--text-main);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    font-size: 0.9rem;
     font-weight: 500;
     text-decoration: none;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-    transition: background-color 0.15s, transform 0.15s;
+    box-shadow: var(--shadow-card);
+    transition: background-color 0.15s, transform 0.15s, border-color 0.15s;
 }
 .story-back-btn:hover {
-    background: #e8dcc2;
-    color: #21180f;
+    background: var(--accent-soft);
+    color: var(--text-light);
+    border-color: var(--accent);
     transform: translateY(-1px);
     text-decoration: none;
 }
 .story-reader-card .added-word-chip {
-    color: #35281a;
-    background: rgba(180, 120, 40, 0.12);
-    border: 1px solid #c9b58e;
+    color: var(--text-main);
+    background: var(--accent-soft);
+    border: 1px solid var(--border-subtle);
 }
 .story-reader-card .added-word-chip:hover {
-    background: rgba(180, 120, 40, 0.24);
-    color: #21180f;
+    background: var(--accent);
+    color: #ffffff;
 }
 </style>
 {% endblock %}

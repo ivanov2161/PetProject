@@ -1,0 +1,668 @@
+{% extends 'base.html' %}
+{% block title %} Georgian — Alphabet {% endblock %}
+{% block head %}
+<style>
+.ka-container {
+    max-width: 880px;
+    margin: 28px auto 48px;
+    padding: 0 20px;
+}
+.ka-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+.ka-header h1 {
+    margin: 0;
+    font-size: 1.75rem;
+    color: var(--text-light);
+}
+.ka-tabs {
+    display: inline-flex;
+    gap: 6px;
+    padding: 4px;
+    background: rgba(128, 128, 128, 0.14);
+    border-radius: 999px;
+}
+.ka-tab {
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    color: var(--second);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+.ka-tab.is-active {
+    background: var(--fourth);
+    color: var(--text-light);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.14);
+}
+.ka-card {
+    background: var(--bg-card);
+    color: var(--text-main);
+    border: 1px solid var(--border-subtle);
+    border-radius: 20px;
+    padding: 28px 32px;
+    box-shadow: var(--shadow-card);
+    margin-bottom: 24px;
+}
+.ka-trainer-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+.ka-prompt-box {
+    text-align: center;
+    padding: 18px 0 22px;
+}
+.ka-sound-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 2.6rem;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 6px;
+}
+.ka-speak-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--border-subtle);
+    background: var(--accent-soft);
+    color: var(--accent);
+    cursor: pointer;
+    font-size: 1.1rem;
+    transition: transform 0.15s, background-color 0.15s;
+}
+.ka-speak-btn:hover {
+    transform: scale(1.06);
+    background: var(--accent);
+    color: #fff;
+}
+.ka-hint {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    margin-bottom: 20px;
+}
+.ka-input-row {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+.ka-input {
+    width: 110px;
+    height: 56px;
+    text-align: center;
+    font-size: 2rem;
+    border-radius: 14px;
+    border: 2px solid var(--border-subtle);
+    background: var(--first);
+    color: var(--text-light);
+    outline: none;
+    transition: border-color 0.15s;
+}
+.ka-input:focus {
+    border-color: var(--accent);
+}
+.ka-btn {
+    padding: 0 22px;
+    height: 56px;
+    border-radius: 14px;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: background-color 0.15s;
+}
+.ka-btn:hover {
+    background: var(--accent-hover);
+}
+.ka-btn-secondary {
+    background: var(--accent-soft);
+    color: var(--text-main);
+}
+.ka-btn-secondary:hover {
+    background: var(--border-subtle);
+}
+.ka-feedback {
+    min-height: 28px;
+    font-weight: 600;
+    font-size: 1rem;
+    margin-top: 8px;
+}
+.ka-feedback.is-ok { color: #10B981; }
+.ka-feedback.is-err { color: #EF4444; }
+.ka-keyboard {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border-subtle);
+}
+.ka-key {
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+    border: 1px solid var(--border-subtle);
+    background: var(--first);
+    color: var(--text-light);
+    font-size: 1.15rem;
+    cursor: pointer;
+    transition: background-color 0.12s, border-color 0.12s, transform 0.1s;
+}
+.ka-key:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    transform: translateY(-1px);
+}
+.ka-grid-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+}
+.ka-grid-header h2 {
+    margin: 0;
+    font-size: 1.2rem;
+    color: var(--text-main);
+}
+.ka-reset-btn {
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    cursor: pointer;
+}
+.ka-reset-btn:hover {
+    color: var(--text-main);
+    border-color: var(--accent);
+}
+.ka-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+    gap: 10px;
+}
+.ka-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 6px;
+    border-radius: 12px;
+    border: 1px solid var(--border-subtle);
+    background: var(--first);
+    cursor: pointer;
+    transition: border-color 0.15s, transform 0.12s;
+}
+.ka-cell:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+}
+.ka-cell-char {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--text-light);
+    line-height: 1.2;
+}
+.ka-cell-sound {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin: 2px 0 6px;
+}
+.ka-cell-bar {
+    width: 100%;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--border-subtle);
+    overflow: hidden;
+}
+.ka-cell-fill {
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.25s ease;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ka-container">
+    <div class="ka-header">
+        <h1>ქართული — Грузинский язык</h1>
+        <div class="ka-tabs">
+            <button type="button" class="ka-tab is-active" id="tab-alphabet">Алфавит (33)</button>
+            <button type="button" class="ka-tab" id="tab-words">Слова A1 (10)</button>
+        </div>
+    </div>
+
+    <div id="section-alphabet">
+
+    <div class="ka-card">
+        <div class="ka-trainer-top">
+            <span>Введите грузинскую букву по звуку</span>
+            <span id="ka-overall-stats">Освоено: 0 / 33</span>
+        </div>
+
+        <div class="ka-prompt-box">
+            <div class="ka-sound-badge">
+                <span id="ka-sound-text">[а]</span>
+                <button type="button" class="ka-speak-btn" id="ka-speak-btn" title="Озвучить">🔊</button>
+            </div>
+            <div class="ka-hint" id="ka-hint-text">как «а» в слове «мама»</div>
+
+            <div class="ka-input-row">
+                <input type="text" id="ka-answer-input" class="ka-input" maxlength="2" autocomplete="off" placeholder="ა">
+                <button type="button" id="ka-check-btn" class="ka-btn">Проверить</button>
+                <button type="button" id="ka-next-btn" class="ka-btn ka-btn-secondary">Дальше</button>
+            </div>
+
+            <div class="ka-feedback" id="ka-feedback"></div>
+        </div>
+
+        <div class="ka-keyboard" id="ka-keyboard" aria-label="Грузинская клавиатура"></div>
+    </div>
+
+    <div class="ka-card">
+        <div class="ka-grid-header">
+            <h2>Прогресс по буквам</h2>
+            <button type="button" class="ka-reset-btn" id="ka-reset-btn">Сбросить прогресс</button>
+        </div>
+        <div class="ka-grid" id="ka-grid"></div>
+    </div>
+    </div>
+
+    <div id="section-words" style="display: none;">
+        <div class="ka-card">
+            <div class="ka-trainer-top">
+                <span>Тема: Приветствия и вежливые слова (A1)</span>
+                <span id="ka-words-stats">Освоено: 0 / 10</span>
+            </div>
+
+            <div class="ka-prompt-box">
+                <div class="ka-sound-badge">
+                    <span id="ka-word-ru">Привет</span>
+                    <button type="button" class="ka-speak-btn" id="ka-word-speak-btn" title="Озвучить">🔊</button>
+                </div>
+                <div class="ka-hint" id="ka-word-hint">подсказка: [гамарджоба]</div>
+
+                <div class="ka-input-row">
+                    <input type="text" id="ka-word-input" class="ka-input" style="width: 240px; font-size: 1.4rem;" autocomplete="off">
+                    <button type="button" id="ka-word-check-btn" class="ka-btn">Проверить</button>
+                    <button type="button" id="ka-word-next-btn" class="ka-btn ka-btn-secondary">Дальше</button>
+                </div>
+
+                <div class="ka-feedback" id="ka-word-feedback"></div>
+            </div>
+        </div>
+
+        <div class="ka-card">
+            <div class="ka-grid-header">
+                <h2>Словарь A1 — Приветствия</h2>
+                <button type="button" class="ka-reset-btn" id="ka-words-reset-btn">Сбросить прогресс</button>
+            </div>
+            <div id="ka-words-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px;"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function () {
+    const LETTERS = [
+        { char: "ა", sound: "а", latin: "a", tts: "аа", hint: "как «а» в слове «мама»" },
+        { char: "ბ", sound: "б", latin: "b", tts: "ба", hint: "как «б»" },
+        { char: "გ", sound: "г", latin: "g", tts: "га", hint: "как «г»" },
+        { char: "დ", sound: "д", latin: "d", tts: "да", hint: "как «д»" },
+        { char: "ე", sound: "э", latin: "e", tts: "ээ", hint: "как «э» в слове «это»" },
+        { char: "ვ", sound: "в", latin: "v", tts: "ва", hint: "как «в»" },
+        { char: "ზ", sound: "з", latin: "z", tts: "за", hint: "как «з»" },
+        { char: "თ", sound: "т (придых.)", latin: "t", tts: "та", hint: "мягкое «т» с придыханием" },
+        { char: "ი", sound: "и", latin: "i", tts: "ии", hint: "как «и»" },
+        { char: "კ", sound: "к'", latin: "k'", tts: "ка", hint: "резкое «к» (абруптив)" },
+        { char: "ლ", sound: "л", latin: "l", tts: "ла", hint: "как «л»" },
+        { char: "მ", sound: "м", latin: "m", tts: "ма", hint: "как «м»" },
+        { char: "ნ", sound: "н", latin: "n", tts: "на", hint: "как «н»" },
+        { char: "ო", sound: "о", latin: "o", tts: "оо", hint: "как «о»" },
+        { char: "პ", sound: "п'", latin: "p'", tts: "па", hint: "резкое «п» (абруптив)" },
+        { char: "ჟ", sound: "ж", latin: "zh", tts: "жа", hint: "как «ж»" },
+        { char: "რ", sound: "р", latin: "r", tts: "ра", hint: "как «р»" },
+        { char: "ს", sound: "с", latin: "s", tts: "са", hint: "как «с»" },
+        { char: "ტ", sound: "т'", latin: "t'", tts: "та", hint: "резкое «т» (абруптив)" },
+        { char: "უ", sound: "у", latin: "u", tts: "уу", hint: "как «у»" },
+        { char: "ფ", sound: "п (придых.)", latin: "p", tts: "па", hint: "«п» с придыханием" },
+        { char: "ქ", sound: "к (придых.)", latin: "k", tts: "ка", hint: "«к» с придыханием" },
+        { char: "ღ", sound: "гх", latin: "gh", tts: "гха", hint: "звонкое горловое «г» (как фр. r)" },
+        { char: "ყ", sound: "кх'", latin: "q'", tts: "кха", hint: "глубокий горловой звук" },
+        { char: "შ", sound: "ш", latin: "sh", tts: "ша", hint: "как «ш»" },
+        { char: "ჩ", sound: "ч", latin: "ch", tts: "ча", hint: "как «ч»" },
+        { char: "ც", sound: "ц", latin: "ts", tts: "ца", hint: "«ц» с придыханием" },
+        { char: "ძ", sound: "дз", latin: "dz", tts: "дза", hint: "слитное «дз»" },
+        { char: "წ", sound: "ц'", latin: "ts'", tts: "ца", hint: "резкое «ц» (абруптив)" },
+        { char: "ჭ", sound: "ч'", latin: "ch'", tts: "ча", hint: "резкое «ч» (абруптив)" },
+        { char: "ხ", sound: "х", latin: "kh", tts: "ха", hint: "глубокое «х»" },
+        { char: "ჯ", sound: "дж", latin: "j", tts: "джа", hint: "слитное «дж» (как j в jam)" },
+        { char: "ჰ", sound: "х (лёгк.)", latin: "h", tts: "ха", hint: "лёгкий выдох (как англ. h)" }
+    ];
+
+    const STORAGE_KEY = "goen_ka_alphabet_progress";
+    const MAX_SCORE = 5;
+    let progress = {};
+    try {
+        progress = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    } catch (e) {
+        progress = {};
+    }
+
+    let current = LETTERS[0];
+
+    const soundEl = document.getElementById("ka-sound-text");
+    const hintEl = document.getElementById("ka-hint-text");
+    const inputEl = document.getElementById("ka-answer-input");
+    const feedbackEl = document.getElementById("ka-feedback");
+    const statsEl = document.getElementById("ka-overall-stats");
+    const gridEl = document.getElementById("ka-grid");
+    const keyboardEl = document.getElementById("ka-keyboard");
+
+    function saveProgress() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    }
+
+    let currentAudio = null;
+    const KA_VOWELS = ["ა", "ე", "ი", "ო", "უ"];
+    function speak(text) {
+        if (currentAudio) {
+            currentAudio.pause();
+            currentAudio = null;
+        }
+        let spoken = text;
+        if (text.length === 1) {
+            spoken = KA_VOWELS.indexOf(text) !== -1 ? text + text : text + "ა";
+        }
+        const url = "{% url 'georgian_tts' %}?text=" + encodeURIComponent(spoken);
+        currentAudio = new Audio(url);
+        currentAudio.play().catch(function () {});
+    }
+
+    function pickNextLetter() {
+        const pool = [];
+        LETTERS.forEach(function (item) {
+            const score = progress[item.char] || 0;
+            const weight = Math.max(1, MAX_SCORE - score + 1);
+            for (let i = 0; i < weight; i++) pool.push(item);
+        });
+        let next = pool[Math.floor(Math.random() * pool.length)];
+        if (pool.length > 1 && next.char === current.char) {
+            next = pool[Math.floor(Math.random() * pool.length)];
+        }
+        current = next;
+        soundEl.textContent = "[" + current.sound + "]";
+        hintEl.textContent = current.hint + " (" + current.latin + ")";
+        inputEl.value = "";
+        feedbackEl.textContent = "";
+        feedbackEl.className = "ka-feedback";
+        inputEl.focus();
+    }
+
+    function renderGrid() {
+        gridEl.innerHTML = "";
+        let mastered = 0;
+        LETTERS.forEach(function (item) {
+            const score = progress[item.char] || 0;
+            if (score >= MAX_SCORE) mastered++;
+            const pct = Math.min(100, Math.round((score / MAX_SCORE) * 100));
+
+            const cell = document.createElement("div");
+            cell.className = "ka-cell";
+            cell.title = item.char + " — [" + item.sound + "] (" + score + "/" + MAX_SCORE + ")";
+            cell.innerHTML =
+                '<span class="ka-cell-char">' + item.char + '</span>' +
+                '<span class="ka-cell-sound">' + item.sound + '</span>' +
+                '<div class="ka-cell-bar"><div class="ka-cell-fill" style="width:' + pct + '%"></div></div>';
+            cell.addEventListener("click", function () {
+                speak(item.char, item.tts, item.latin);
+            });
+            gridEl.appendChild(cell);
+        });
+        statsEl.textContent = "Освоено: " + mastered + " / " + LETTERS.length;
+    }
+
+    function renderKeyboard() {
+        keyboardEl.innerHTML = "";
+        LETTERS.forEach(function (item) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "ka-key";
+            btn.textContent = item.char;
+            btn.title = "[" + item.sound + "]";
+            btn.addEventListener("click", function () {
+                inputEl.value = item.char;
+                checkAnswer();
+            });
+            keyboardEl.appendChild(btn);
+        });
+    }
+
+    function checkAnswer() {
+        const val = inputEl.value.trim();
+        if (!val) return;
+        const prev = progress[current.char] || 0;
+        if (val === current.char) {
+            progress[current.char] = Math.min(MAX_SCORE, prev + 1);
+            feedbackEl.textContent = "Правильно! " + current.char + " — [" + current.sound + "]";
+            feedbackEl.className = "ka-feedback is-ok";
+            speak(current.char, current.tts, current.latin);
+            saveProgress();
+            renderGrid();
+            setTimeout(pickNextLetter, 850);
+        } else {
+            progress[current.char] = Math.max(0, prev - 1);
+            feedbackEl.textContent = "Неправильно. Правильная буква: " + current.char;
+            feedbackEl.className = "ka-feedback is-err";
+            saveProgress();
+            renderGrid();
+        }
+    }
+
+    document.getElementById("ka-check-btn").addEventListener("click", checkAnswer);
+    document.getElementById("ka-next-btn").addEventListener("click", pickNextLetter);
+    document.getElementById("ka-speak-btn").addEventListener("click", function () {
+        speak(current.char, current.tts, current.latin);
+    });
+    document.getElementById("ka-reset-btn").addEventListener("click", function () {
+        progress = {};
+        saveProgress();
+        renderGrid();
+    });
+    inputEl.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            checkAnswer();
+        }
+    });
+
+    const KA_QWERTY = {
+        a: "ა", b: "ბ", g: "გ", d: "დ", e: "ე", v: "ვ", z: "ზ",
+        t: "თ", i: "ი", k: "კ", l: "ლ", m: "მ", n: "ნ", o: "ო",
+        p: "პ", J: "ჟ", r: "რ", s: "ს", T: "ტ", u: "უ", f: "ფ",
+        q: "ქ", R: "ღ", y: "ყ", S: "შ", C: "ჩ", c: "ც", Z: "ძ",
+        w: "წ", W: "ჭ", x: "ხ", j: "ჯ", h: "ჰ"
+    };
+
+    function bindGeorgianLayout(el) {
+        el.addEventListener("keydown", function (e) {
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+            const mapped = KA_QWERTY[e.key];
+            if (!mapped) return;
+            e.preventDefault();
+            const start = el.selectionStart || 0;
+            const end = el.selectionEnd || 0;
+            const val = el.value;
+            el.value = val.slice(0, start) + mapped + val.slice(end);
+            el.setSelectionRange(start + 1, start + 1);
+        });
+    }
+
+    bindGeorgianLayout(inputEl);
+
+    renderKeyboard();
+    renderGrid();
+    pickNextLetter();
+
+    // --- A1 Words Trainer ---
+    const A1_WORDS = [
+        { ka: "გამარჯობა", ru: "Привет / Здравствуйте", tr: "гамарджоба" },
+        { ka: "ნახვამდის", ru: "До свидания", tr: "нахвамдис" },
+        { ka: "მადლობა", ru: "Спасибо", tr: "мадлоба" },
+        { ka: "გთხოვთ", ru: "Пожалуйста (просьба)", tr: "гтховт" },
+        { ka: "არაფრის", ru: "Не за что", tr: "араприс" },
+        { ka: "ბოდიში", ru: "Извините", tr: "бодиши" },
+        { ka: "დიახ", ru: "Да (вежливо)", tr: "диах" },
+        { ka: "არა", ru: "Нет", tr: "ара" },
+        { ka: "როგორ ხარ", ru: "Как дела?", tr: "рогор хар" },
+        { ka: "კარგად", ru: "Хорошо", tr: "каргад" }
+    ];
+
+    const WORDS_STORAGE_KEY = "goen_ka_a1_progress";
+    let wordsProgress = {};
+    try {
+        wordsProgress = JSON.parse(localStorage.getItem(WORDS_STORAGE_KEY) || "{}");
+    } catch (e) {
+        wordsProgress = {};
+    }
+
+    let currentWord = A1_WORDS[0];
+    const wordRuEl = document.getElementById("ka-word-ru");
+    const wordHintEl = document.getElementById("ka-word-hint");
+    const wordInputEl = document.getElementById("ka-word-input");
+    bindGeorgianLayout(wordInputEl);
+    const wordFeedbackEl = document.getElementById("ka-word-feedback");
+    const wordsStatsEl = document.getElementById("ka-words-stats");
+    const wordsListEl = document.getElementById("ka-words-list");
+
+    function saveWordsProgress() {
+        localStorage.setItem(WORDS_STORAGE_KEY, JSON.stringify(wordsProgress));
+    }
+
+    function pickNextWord() {
+        const pool = [];
+        A1_WORDS.forEach(function (w) {
+            const score = wordsProgress[w.ka] || 0;
+            const weight = Math.max(1, MAX_SCORE - score + 1);
+            for (let i = 0; i < weight; i++) pool.push(w);
+        });
+        let next = pool[Math.floor(Math.random() * pool.length)];
+        if (pool.length > 1 && next.ka === currentWord.ka) {
+            next = pool[Math.floor(Math.random() * pool.length)];
+        }
+        currentWord = next;
+        wordRuEl.textContent = currentWord.ru;
+        wordHintEl.textContent = "[" + currentWord.tr + "]";
+        wordInputEl.value = "";
+        wordFeedbackEl.textContent = "";
+        wordFeedbackEl.className = "ka-feedback";
+        wordInputEl.focus();
+    }
+
+    function renderWordsList() {
+        wordsListEl.innerHTML = "";
+        let mastered = 0;
+        A1_WORDS.forEach(function (w) {
+            const score = wordsProgress[w.ka] || 0;
+            if (score >= MAX_SCORE) mastered++;
+            const pct = Math.min(100, Math.round((score / MAX_SCORE) * 100));
+
+            const card = document.createElement("div");
+            card.className = "ka-cell";
+            card.style.alignItems = "flex-start";
+            card.style.padding = "12px 14px";
+            card.innerHTML =
+                '<div style="display:flex;justify-content:space-between;width:100%;align-items:center;">' +
+                '<strong style="font-size:1.1rem;color:var(--text-light);">' + w.ka + '</strong>' +
+                '<span style="font-size:0.85rem;">🔊</span>' +
+                '</div>' +
+                '<span class="ka-cell-sound" style="margin:4px 0;">' + w.ru + ' · [' + w.tr + ']</span>' +
+                '<div class="ka-cell-bar"><div class="ka-cell-fill" style="width:' + pct + '%"></div></div>';
+            card.addEventListener("click", function () {
+                speak(w.ka);
+            });
+            wordsListEl.appendChild(card);
+        });
+        wordsStatsEl.textContent = "Освоено: " + mastered + " / " + A1_WORDS.length;
+    }
+
+    function checkWordAnswer() {
+        const val = wordInputEl.value.trim();
+        if (!val) return;
+        const prev = wordsProgress[currentWord.ka] || 0;
+        if (val === currentWord.ka) {
+            wordsProgress[currentWord.ka] = Math.min(MAX_SCORE, prev + 1);
+            wordFeedbackEl.textContent = "Правильно! " + currentWord.ka + " — " + currentWord.ru;
+            wordFeedbackEl.className = "ka-feedback is-ok";
+            speak(currentWord.ka);
+            saveWordsProgress();
+            renderWordsList();
+            setTimeout(pickNextWord, 1000);
+        } else {
+            wordsProgress[currentWord.ka] = Math.max(0, prev - 1);
+            wordFeedbackEl.textContent = "Неправильно. Правильно: " + currentWord.ka;
+            wordFeedbackEl.className = "ka-feedback is-err";
+            saveWordsProgress();
+            renderWordsList();
+        }
+    }
+
+    document.getElementById("ka-word-check-btn").addEventListener("click", checkWordAnswer);
+    document.getElementById("ka-word-next-btn").addEventListener("click", pickNextWord);
+    document.getElementById("ka-word-speak-btn").addEventListener("click", function () {
+        speak(currentWord.ka);
+    });
+    document.getElementById("ka-words-reset-btn").addEventListener("click", function () {
+        wordsProgress = {};
+        saveWordsProgress();
+        renderWordsList();
+    });
+    wordInputEl.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            checkWordAnswer();
+        }
+    });
+
+    const tabAlphabet = document.getElementById("tab-alphabet");
+    const tabWords = document.getElementById("tab-words");
+    const secAlphabet = document.getElementById("section-alphabet");
+    const secWords = document.getElementById("section-words");
+
+    tabAlphabet.addEventListener("click", function () {
+        tabAlphabet.classList.add("is-active");
+        tabWords.classList.remove("is-active");
+        secAlphabet.style.display = "";
+        secWords.style.display = "none";
+    });
+    tabWords.addEventListener("click", function () {
+        tabWords.classList.add("is-active");
+        tabAlphabet.classList.remove("is-active");
+        secWords.style.display = "";
+        secAlphabet.style.display = "none";
+        renderWordsList();
+        pickNextWord();
+    });
+})();
+</script>
+{% endblock %}

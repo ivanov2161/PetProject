@@ -4,18 +4,58 @@
     {% load static %}
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link id="app-favicon" rel="icon" type="image/svg+xml" href="">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=2" media="screen">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap" rel="stylesheet">
+    <script>
+        window.updateFavicon = function (theme) {
+            var colors = {
+                'warm-paper': '%2310B981',
+                'soft-slate': '%23818CF8',
+                'focus-reader': '%23F59E0B'
+            };
+            var fill = colors[theme] || colors['warm-paper'];
+            var link = document.getElementById('app-favicon');
+            if (link) {
+                link.href = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='" + fill + "'/%3E%3Cpath d='M7 10.5C7 9.4 7.9 8.5 9 8.5H13.5C14.9 8.5 16 9.6 16 11V22.5C16 21.7 15.3 21 14.5 21H9C7.9 21 7 20.1 7 19V10.5Z' stroke='white' stroke-width='2' stroke-linejoin='round' fill='none'/%3E%3Cpath d='M25 10.5C25 9.4 24.1 8.5 23 8.5H18.5C17.1 8.5 16 9.6 16 11V22.5C16 21.7 16.7 21 17.5 21H23C24.1 21 25 20.1 25 19V10.5Z' stroke='white' stroke-width='2' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E";
+            }
+        };
+        (function () {
+            var savedTheme = localStorage.getItem('goen_theme') || 'warm-paper';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            window.updateFavicon(savedTheme);
+        })();
+    </script>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=3" media="screen">
     <title>{% block title %} GoEn {% endblock %}</title>
     {% block head %} {% endblock %}
 </head>
 <body>
 <nav class="navbar">
     <div class="navbar-inner">
-        <a class="navbar-brand" href="/">GoEn</a>
+        <a class="navbar-brand" href="/">
+            <span class="brand-badge" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M2 6.5C2 5.39543 2.89543 4.5 4 4.5H9.5C10.8807 4.5 12 5.61929 12 7V19.5C12 18.6716 11.3284 18 10.5 18H4C2.89543 18 2 17.1046 2 16V6.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                    <path d="M22 6.5C22 5.39543 21.1046 4.5 20 4.5H14.5C13.1193 4.5 12 5.61929 12 7V19.5C12 18.6716 12.6716 18 13.5 18H20C21.1046 18 22 17.1046 22 16V6.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                </svg>
+            </span>
+            <span class="brand-text">Go<span class="brand-accent">En</span></span>
+        </a>
+        <div class="theme-switcher" role="group" aria-label="Theme switcher">
+            <button type="button" class="theme-btn" data-theme-target="warm-paper" title="Warm Paper & Mint">
+                <span class="theme-dot theme-dot-paper"></span>Paper
+            </button>
+            <button type="button" class="theme-btn" data-theme-target="soft-slate" title="Soft Slate & Indigo">
+                <span class="theme-dot theme-dot-slate"></span>Slate
+            </button>
+            <button type="button" class="theme-btn" data-theme-target="focus-reader" title="Focus Reader">
+                <span class="theme-dot theme-dot-focus"></span>Focus
+            </button>
+        </div>
         <ul class="navbar-links">
+            <li><a href="{% url 'georgian_alphabet' %}">Georgian</a></li>
             {% if request.user.is_authenticated %}
             <li class="navbar-user">{{ user.username }}</li>
             <li><a href="/logout/">Exit</a></li>
@@ -35,5 +75,26 @@
 <footer class="site-footer">
     <p>It's a Pet-project. Please read <a class="link" href="/about/">about</a></p>
 </footer>
+<script>
+    (function () {
+        var root = document.documentElement;
+        var buttons = document.querySelectorAll('.theme-btn');
+        function setActiveButton(theme) {
+            buttons.forEach(function (btn) {
+                btn.classList.toggle('is-active', btn.getAttribute('data-theme-target') === theme);
+            });
+        }
+        setActiveButton(root.getAttribute('data-theme') || 'warm-paper');
+        buttons.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var nextTheme = btn.getAttribute('data-theme-target');
+                root.setAttribute('data-theme', nextTheme);
+                localStorage.setItem('goen_theme', nextTheme);
+                setActiveButton(nextTheme);
+                window.updateFavicon(nextTheme);
+            });
+        });
+    })();
+</script>
 </body>
 </html>

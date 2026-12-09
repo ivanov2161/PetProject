@@ -1,7 +1,7 @@
 from django.conf.urls.static import static
 from django.urls import path
 from goen.views import home, LoginUser, RegisterUser, logout_user, about, learning_words, upload_story, \
-    list_of_stories, show_story_and_words, show_my_words, preview_word_translate
+    list_of_stories, show_story_and_words, show_my_words, preview_word_translate, georgian_alphabet, georgian_tts
 from mysite import settings
 
 urlpatterns = [
@@ -15,6 +15,8 @@ urlpatterns = [
     path('listOfStories/', list_of_stories),
     path('showStory/<int:story>', show_story_and_words, name='add_word'),
     path('showStory/<int:story>/preview/', preview_word_translate, name='preview_word_translate'),
+    path('georgian/', georgian_alphabet, name='georgian_alphabet'),
+    path('georgian/tts/', georgian_tts, name='georgian_tts'),
     path('showMyWords/', show_my_words),
 ]
 

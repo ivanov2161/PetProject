@@ -255,6 +255,39 @@ def show_my_words(request):
 
 
 @login_required
+def georgian_alphabet(request):
+    return render(request, 'georgian.html')
+
+
+@login_required
+def georgian_tts(request):
+    import asyncio
+    import hashlib
+    import os
+    import edge_tts
+    from django.conf import settings
+    from django.http import FileResponse, HttpResponseBadRequest
+
+    text = (request.GET.get('text') or '').strip()
+    if not text or len(text) > 100:
+        return HttpResponseBadRequest('Invalid text')
+
+    cache_dir = os.path.join(settings.MEDIA_ROOT, 'georgian')
+    os.makedirs(cache_dir, exist_ok=True)
+    filename = 'edge_' + hashlib.sha256(text.encode('utf-8')).hexdigest()[:16] + '.mp3'
+    file_path = os.path.join(cache_dir, filename)
+
+    if not os.path.exists(file_path):
+        async def _generate():
+            communicate = edge_tts.Communicate(text, 'ka-GE-EkaNeural')
+            await communicate.save(file_path)
+
+        asyncio.run(_generate())
+
+    return FileResponse(open(file_path, 'rb'), content_type='audio/mpeg')
+
+
+@login_required
 def upload_story(request):
     if not request.user.is_staff:
         return HttpResponseForbidden('Access denied')
