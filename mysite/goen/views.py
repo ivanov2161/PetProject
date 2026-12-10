@@ -155,6 +155,7 @@ def learning_words(request):
     )
 
 
+@login_required
 def list_of_stories(request):
     stories = Story.objects.all()
     return render(request, 'listOfStories.html', {'stories': stories})
