@@ -41,6 +41,9 @@ ALLOWED_HOSTS = [
 _railway_domain = os.environ.get('RAILWAY_PUBLIC_DOMAIN', '').strip()
 if _railway_domain and _railway_domain not in ALLOWED_HOSTS:
     ALLOWED_HOSTS.append(_railway_domain)
+for _default_railway_host in ('.railway.app', '.up.railway.app'):
+    if _default_railway_host not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append(_default_railway_host)
 
 CSRF_TRUSTED_ORIGINS = [
     origin.strip()
@@ -51,6 +54,9 @@ if _railway_domain:
     _railway_origin = f'https://{_railway_domain}'
     if _railway_origin not in CSRF_TRUSTED_ORIGINS:
         CSRF_TRUSTED_ORIGINS.append(_railway_origin)
+for _default_railway_origin in ('https://*.railway.app', 'https://*.up.railway.app'):
+    if _default_railway_origin not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(_default_railway_origin)
 
 GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '')
 GEMINI_MODEL = os.environ.get('GEMINI_MODEL', 'gemini-3.5-flash-lite')
