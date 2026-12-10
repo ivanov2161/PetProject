@@ -8,3 +8,5 @@ __pycache__/
 *.env
 .DS_Store
 mysite/staticfiles/
+mysite/db.sqlite3
+mysite/media/
