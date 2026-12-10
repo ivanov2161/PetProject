@@ -1,5 +1,6 @@
 from django.conf.urls.static import static
-from django.urls import path
+from django.urls import path, re_path
+from django.views.static import serve
 from goen.views import home, LoginUser, RegisterUser, logout_user, about, learning_words, upload_story, \
     list_of_stories, show_story_and_words, show_my_words, preview_word_translate, georgian_alphabet, georgian_tts
 from mysite import settings
@@ -22,3 +23,7 @@ urlpatterns = [
 
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+else:
+    urlpatterns += [
+        re_path(r'^media/(?P<path>.*)$', serve, {'document_root': settings.MEDIA_ROOT}),
+    ]

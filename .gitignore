@@ -4,3 +4,7 @@ __pycache__/
 *.py[cod]
 .server.pid
 .server*.log
+.env
+*.env
+.DS_Store
+mysite/staticfiles/
