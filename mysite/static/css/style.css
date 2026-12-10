@@ -943,4 +943,75 @@ h1, h2, h3, h4 {
     .learning-submit {
         height: 48px;
     }
+
+    .table-wrapper {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+}
+
+@media only screen and (max-width: 480px) {
+    html,
+    body {
+        overflow-x: hidden;
+    }
+
+    body {
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .container {
+        margin: 16px auto 32px;
+        padding: 0 12px;
+    }
+
+    .navbar-inner {
+        padding: 10px 12px;
+        gap: 8px;
+    }
+
+    .navbar-links {
+        flex-wrap: wrap;
+        gap: 6px;
+        width: 100%;
+    }
+
+    .grid-container-home {
+        padding: 18px 16px;
+        gap: 18px;
+    }
+
+    .home-title {
+        font-size: 26px;
+    }
+
+    .home-actions {
+        width: 100%;
+    }
+
+    .home-actions a,
+    .home-actions .button-custom {
+        width: 100%;
+        min-height: 44px;
+    }
+
+    .learning-card,
+    .story-reader-card,
+    .content-card,
+    .container-auth {
+        padding: 18px 14px;
+        border-radius: 14px;
+    }
+
+    .letter-boxes {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+    }
+
+    .letter-box {
+        width: 34px;
+        height: 42px;
+        font-size: 18px;
+    }
 }
