@@ -297,13 +297,20 @@ def mask_word_in_sentence(sentence: str, word: str) -> str:
     from django.utils.html import escape
     from django.utils.safestring import mark_safe
 
-    pattern = re.compile(r'\b' + re.escape(word) + r'\b|\*{2,}', flags=re.IGNORECASE)
+    pattern = re.compile(
+        r'<span\s+class="masked-word"[^>]*></span>|\b' + re.escape(word) + r'\b|\*{2,}',
+        flags=re.IGNORECASE,
+    )
     parts = []
     last_end = 0
     for match in pattern.finditer(sentence):
         parts.append(escape(sentence[last_end:match.start()]))
-        width_ch = max(len(match.group(0)), 2)
-        parts.append(f'<span class="masked-word" style="width: {width_ch}ch;" aria-hidden="true"></span>')
+        matched = match.group(0)
+        if matched.lower().startswith('<span'):
+            parts.append(matched)
+        else:
+            width_ch = max(len(matched), 2)
+            parts.append(f'<span class="masked-word" style="width: {width_ch}ch;" aria-hidden="true"></span>')
         last_end = match.end()
     parts.append(escape(sentence[last_end:]))
     return mark_safe(''.join(parts))

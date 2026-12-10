@@ -221,6 +221,22 @@ document.addEventListener('DOMContentLoaded', function () {
 
         var lastEmptyEnterTime = 0;
         captureInput.addEventListener('keydown', function (event) {
+            if (!event.ctrlKey && !event.metaKey && !event.altKey && /^Key[A-Z]$/.test(event.code)) {
+                event.preventDefault();
+                var latinChar = event.code.slice(3);
+                latinChar = event.shiftKey ? latinChar.toUpperCase() : latinChar.toLowerCase();
+                var start = captureInput.selectionStart || 0;
+                var end = captureInput.selectionEnd || 0;
+                var maxLen = captureInput.maxLength > 0 ? captureInput.maxLength : Infinity;
+                var nextVal = captureInput.value.slice(0, start) + latinChar + captureInput.value.slice(end);
+                if (nextVal.length <= maxLen) {
+                    captureInput.value = nextVal;
+                    captureInput.setSelectionRange(start + 1, start + 1);
+                    syncLetterBoxes();
+                }
+                return;
+            }
+
             if (event.key !== 'Enter') {
                 return;
             }
