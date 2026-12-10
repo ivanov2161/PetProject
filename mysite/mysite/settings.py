@@ -110,10 +110,17 @@ WSGI_APPLICATION = 'mysite.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/4.0/ref/settings/#databases
 
+_volume_dir = os.environ.get('RAILWAY_VOLUME_MOUNT_PATH', '').strip()
+if _volume_dir:
+    os.makedirs(_volume_dir, exist_ok=True)
+    _db_path = Path(_volume_dir) / 'db.sqlite3'
+else:
+    _db_path = BASE_DIR / 'db.sqlite3'
+
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'NAME': _db_path,
     }
 }
 
@@ -157,7 +164,11 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+if _volume_dir:
+    MEDIA_ROOT = os.path.join(_volume_dir, 'media')
+    os.makedirs(MEDIA_ROOT, exist_ok=True)
+else:
+    MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 MEDIA_URL = '/media/'
 
 STATICFILES_DIRS = [
