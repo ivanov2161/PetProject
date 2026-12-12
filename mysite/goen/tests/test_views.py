@@ -73,6 +73,7 @@ class ViewsSecurityAndBehaviorTestCase(TestCase):
         self.assertEqual(200, resp.status_code)
 
     def test_list_of_stories_handles_missing_cover(self):
+        self.client.force_login(self.user)
         resp = self.client.get('/listOfStories/')
         self.assertEqual(200, resp.status_code)
         self.assertContains(resp, 'Short Story')
