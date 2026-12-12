@@ -50,8 +50,10 @@
                             class="letter-capture-input"
                             maxlength="{{ word.word_original|length }}"
                             autocomplete="off"
+                            autocorrect="off"
                             autocapitalize="none"
                             spellcheck="false"
+                            enterkeyhint="go"
                             autofocus
                         >
                         <div class="letter-boxes" id="letter-boxes" data-length="{{ word.word_original|length }}" data-target="{{ word.word_original|lower|escapejs }}">
@@ -308,11 +310,16 @@ document.addEventListener('DOMContentLoaded', function () {
 }
 .letter-capture-input {
     position: absolute;
+    inset: 0;
     opacity: 0;
-    pointer-events: none;
-    width: 1px;
-    height: 1px;
+    pointer-events: auto;
+    width: 100%;
+    height: 100%;
     font-size: 16px;
+    z-index: 2;
+    caret-color: transparent;
+    background: transparent;
+    border: none;
 }
 .letter-boxes {
     display: flex;
