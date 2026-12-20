@@ -19,6 +19,7 @@ from .services import (
     generate_story_cover,
     get_ranking_list,
     get_words_to_learn,
+    is_right_answer,
     mask_word_in_sentence,
     preview_word_translation,
     right_answer,
@@ -52,8 +53,11 @@ class LoginUser(DataMixin, LoginView):
 
 
 def home(request):
-    amount = get_words_to_learn(request.user).count() if request.user.is_authenticated else 0
-    users = User.objects.all()
+    amount = 0
+    users = User.objects.none()
+    if request.user.is_authenticated:
+        amount = get_words_to_learn(request.user).count()
+        users = User.objects.all()
     ranking_list = get_ranking_list(users)
 
     return render(request, 'home.html',
@@ -105,7 +109,7 @@ def learning_words(request):
                 see_translate(dict_vars, target_qs, word, user)
                 dict_vars['status'] = 'hint'
                 active_wl.refresh_from_db()
-            elif word.word_original.strip().lower() == request.POST.get('answer', '').strip().lower():
+            elif is_right_answer(request.POST.get('answer', ''), word.word_original):
                 right_answer(dict_vars, target_qs, word, user)
                 request.session['learning_feedback'] = {
                     'compliment': dict_vars['out'],
@@ -164,8 +168,6 @@ def list_of_stories(request):
 @login_required
 def show_story_and_words(request, story):
     story_obj = get_object_or_404(Story, pk=story)
-    status = ''
-    status_type = ''
 
     if request.method == 'POST':
         if request.POST.get('add'):
@@ -187,24 +189,28 @@ def show_story_and_words(request, story):
             else:
                 status = 'Translation error. Please check your Gemini API key or try again.'
                 status_type = 'error'
+            request.session['story_status'] = {'text': status, 'type': status_type}
         elif request.POST.get('delete'):
             WordLearned.objects.filter(
                 pk=request.POST.get('delete'),
                 learn_person=request.user,
             ).delete()
+        # Redirect so that refreshing the page does not repeat the action
+        return redirect('add_word', story=story_obj.pk)
 
     words = WordLearned.objects.filter(
         learn_person=request.user,
         learn_word__story=story_obj,
     ).order_by('pk')
+    last_status = request.session.pop('story_status', None) or {}
 
     return render(request, 'showStory.html', {
         'words': words,
         'story_id': story_obj.pk,
         'name_story': story_obj.name,
         'story': story_obj.whole_text.split('\n'),
-        'status': status,
-        'status_type': status_type,
+        'status': last_status.get('text', ''),
+        'status_type': last_status.get('type', ''),
     })
 
 

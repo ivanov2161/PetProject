@@ -207,6 +207,10 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    function normalizeLetter(ch) {
+        return (ch || '').toLowerCase().replace(/[‘’]/g, "'");
+    }
+
     function syncLetterBoxes() {
         if (!captureInput || !hiddenAnswer) {
             return;
@@ -219,7 +223,7 @@ document.addEventListener('DOMContentLoaded', function () {
         boxes.forEach(function (box, idx) {
             var ch = val[idx] || '';
             var isFilled = ch !== '';
-            var isCorrect = isFilled && ch.toLowerCase() === (targetWord[idx] || '').toLowerCase();
+            var isCorrect = isFilled && normalizeLetter(ch) === normalizeLetter(targetWord[idx]);
             var isWrong = isFilled && !isCorrect;
             box.textContent = ch;
             box.classList.toggle('is-correct', isCorrect);

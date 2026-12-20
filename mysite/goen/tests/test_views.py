@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
@@ -30,6 +32,39 @@ class ViewsSecurityAndBehaviorTestCase(TestCase):
         self.assertEqual(200, resp.status_code)
         self.assertEqual(1, resp.context['amount'])
 
+    def test_ranking_hidden_from_anonymous(self):
+        resp = self.client.get(reverse('home'))
+        self.assertNotContains(resp, 'RANKING')
+        self.assertNotContains(resp, 'bob')
+
+        self.client.force_login(self.user)
+        resp = self.client.get(reverse('home'))
+        self.assertContains(resp, 'RANKING')
+        self.assertContains(resp, 'bob')
+
+    @patch('goen.services._generate_word_image', return_value=None)
+    @patch('goen.services._translate_word', return_value='мир')
+    def test_add_word_redirects_and_shows_status_once(self, mock_translate, mock_image):
+        self.client.force_login(self.user)
+        url = reverse('add_word', kwargs={'story': self.story.pk})
+        resp = self.client.post(url, {'add': 'world.'}, follow=True)
+        self.assertRedirects(resp, url)
+        self.assertContains(resp, 'world — мир')
+        self.assertContains(resp, 'added to your learning list!')
+        self.assertEqual('success', resp.context['status_type'])
+
+        resp = self.client.get(url)
+        self.assertNotContains(resp, 'added to your learning list!')
+
+    @patch('goen.services._translate_word', side_effect=OSError('network down'))
+    def test_translation_failure_redirects_with_error(self, mock_translate):
+        self.client.force_login(self.user)
+        url = reverse('add_word', kwargs={'story': self.story.pk})
+        resp = self.client.post(url, {'add': 'world.'}, follow=True)
+        self.assertRedirects(resp, url)
+        self.assertEqual('error', resp.context['status_type'])
+        self.assertFalse(Word.objects.filter(word_original='world').exists())
+
     def test_protected_views_require_login(self):
         for url in [
             reverse('learningWords'),
@@ -47,7 +82,7 @@ class ViewsSecurityAndBehaviorTestCase(TestCase):
             reverse('add_word', kwargs={'story': self.story.pk}),
             {'delete': self.bob_wl.pk},
         )
-        self.assertEqual(200, resp.status_code)
+        self.assertRedirects(resp, reverse('add_word', kwargs={'story': self.story.pk}))
         self.assertTrue(WordLearned.objects.filter(pk=self.bob_wl.pk).exists())
 
         # Can delete own word
@@ -55,7 +90,7 @@ class ViewsSecurityAndBehaviorTestCase(TestCase):
             reverse('add_word', kwargs={'story': self.story.pk}),
             {'delete': self.alice_wl.pk},
         )
-        self.assertEqual(200, resp.status_code)
+        self.assertRedirects(resp, reverse('add_word', kwargs={'story': self.story.pk}))
         self.assertFalse(WordLearned.objects.filter(pk=self.alice_wl.pk).exists())
 
     def test_show_nonexistent_story_returns_404(self):

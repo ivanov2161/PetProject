@@ -207,6 +207,16 @@ def add_word_to_learn(word: str, story: Story, user: User) -> str:
     return 'added'
 
 
+def is_right_answer(answer: str, word: str) -> bool:
+    """Compare answer with word ignoring case, outer spaces and apostrophe style"""
+
+    return _normalize_answer(answer) == _normalize_answer(word)
+
+
+def _normalize_answer(text: str) -> str:
+    return text.strip().lower().replace('’', "'").replace('‘', "'")
+
+
 def get_words_to_learn(user: User) -> QuerySet:
     """Get words for study by date and repeat count"""
     return (
@@ -280,7 +290,7 @@ def _out_disappointment() -> str:
 def _delete_symbols(text: str) -> str:
     """Delete symbols from adding word"""
 
-    chars = ('!@#$%^&*()1234567890":;,./?\|~`\'')
+    chars = '!@#$%^&*()[]{}<>1234567890":;,./?\\|~`\'-“”„‘’‚«»‹›…–—'
     return text.strip(chars)
 
 

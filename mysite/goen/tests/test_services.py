@@ -13,6 +13,7 @@ from goen.services import (
     check_exist_words_to_learn,
     get_ranking_list,
     get_words_to_learn,
+    is_right_answer,
     right_answer,
     see_translate,
 )
@@ -197,6 +198,21 @@ class DeleteSymbolsTestCases(TestCase):
     def test_delete_symbols(self):
         result = _delete_symbols('test%#$')
         self.assertEqual('test', result)
+
+    def test_delete_typographic_symbols(self):
+        for raw in ['“hello', 'hello”', '‘hello’', '«hello»', 'hello…', '—hello—', '“hello,”']:
+            self.assertEqual('hello', _delete_symbols(raw))
+        self.assertEqual('', _delete_symbols('—'))
+
+    def test_keep_symbols_inside_word(self):
+        self.assertEqual('don’t', _delete_symbols('“don’t”'))
+        self.assertEqual('well-known', _delete_symbols('well-known,'))
+
+
+class IsRightAnswerTestCase(TestCase):
+    def test_ignores_case_spaces_and_apostrophe_style(self):
+        self.assertTrue(is_right_answer("  Don't ", 'don’t'))
+        self.assertFalse(is_right_answer('dont', 'don’t'))
 
 
 class MaskWordInSentenceTestCase(TestCase):

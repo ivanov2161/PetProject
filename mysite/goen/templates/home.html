@@ -34,6 +34,7 @@
         </div>
     </div>
 
+    {% if request.user.is_authenticated %}
     <h2 class="center-text">RANKING</h2>
 
     <div class="table-wrapper">
@@ -58,6 +59,7 @@
             </tbody>
         </table>
     </div>
+    {% endif %}
 </div>
 
 {% endblock %}
